@@ -9,7 +9,7 @@ export default config({
     navigation: {
       'Pages': ['homePage', 'aboutPage', 'podcastPage'],
       'Collections': ['newsletters'],
-      'Data': ['contactData', 'companiesData', 'podcastData', 'reportsData', 'teamData', 'resourcesData'],
+      'Data': ['contactData', 'companiesData', 'podcastData', 'reportsData', 'teamData', 'officeHoursData', 'resourcesData'],
     },
   },
   collections: {
@@ -261,6 +261,37 @@ export default config({
       },
     }),
 
+
+    officeHoursData: singleton({
+      label: 'Office Hours',
+      path: 'content/data/office-hours',
+      format: { data: 'json' },
+      schema: {
+        title: fields.text({ label: 'Page Title', defaultValue: 'PlaceCom Office Hours' }),
+        subtitle: fields.text({ label: 'Subtitle', multiline: true }),
+        resumeNotice: fields.text({ label: 'Resume Notice', multiline: true }),
+        tracks: fields.array(
+          fields.object({
+            id: fields.text({ label: 'Track ID' }),
+            title: fields.text({ label: 'Track Title' }),
+            audience: fields.text({ label: 'Audience' }),
+            description: fields.text({ label: 'Description', multiline: true }),
+            panels: fields.array(
+              fields.object({
+                panelLabel: fields.text({ label: 'Panel Label' }),
+                name: fields.text({ label: 'Panelist Name' }),
+                email: fields.text({ label: 'Email ID' }),
+                calendlyUrl: fields.text({ label: 'Calendly URL' }),
+                linkedinUrl: fields.text({ label: 'LinkedIn URL' }),
+                duration: fields.text({ label: 'Session Duration' }),
+              }),
+              { label: 'Panels', itemLabel: (props) => `${props.fields.panelLabel.value}: ${props.fields.name.value}` },
+            ),
+          }),
+          { label: 'Tracks', itemLabel: (props) => props.fields.title.value },
+        ),
+      },
+    }),
 
     resourcesData: singleton({
       label: 'Resources Library',

@@ -99,6 +99,11 @@ const Navbar1 = ({
       description: "Access all PlaceCom resources — guides, templates, and more.",
     },
     {
+      title: "Office Hours",
+      url: "/office-hours",
+      description: "Book 1-on-1 Office Hours with PlaceCom panelists.",
+    },
+    {
       title: "Contact Us",
       url: "/contact",
     },
@@ -296,7 +301,7 @@ const renderMenuItem = (item: MenuItem, isAuthenticated: boolean) => {
     <NavigationMenuLink
       href={isHardDisabled ? undefined : item.url}
       className={cn(
-        "group inline-flex h-10 w-max items-center justify-center rounded-md bg-background px-4 py-2 text-sm font-medium transition-colors hover:bg-muted hover:text-accent-foreground cursor-pointer",
+        "group inline-flex h-10 w-max items-center justify-center rounded-md bg-background px-3 py-2 text-sm font-medium transition-colors hover:bg-muted hover:text-accent-foreground cursor-pointer whitespace-nowrap",
         isHardDisabled && "cursor-not-allowed opacity-50"
       )}
       onClick={handleClick}

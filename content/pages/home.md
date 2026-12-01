@@ -5,7 +5,7 @@ sections:
   - discriminant: about-hero
     value:
       heading: The Placement Committee
-      subheading: Connecting Ashoka's brightest minds with the world's best opportunities.
+      subheading: Internships, Placements & Careers at Ashoka University
       backgroundImage: /images/uploads/sections/0/value/backgroundImage.jpeg
       cta:
         label: Connect with Us

@@ -3,7 +3,6 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import Link from "next/link";
-import { ChevronDown } from "lucide-react";
 import { TextAnimate } from "@/components/ui/text-animate";
 import { TypingAnimation } from "@/components/ui/typing-animation";
 import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
@@ -15,10 +14,9 @@ interface AboutHeroProps {
 }
 
 /**
- * Full-viewport hero for the About page.
- * Uses a team photo background (placeholder gradient if no image provided).
- * Animations: TextAnimate heading, TypingAnimation subheading, staggered CTA reveal.
- * Subtle parallax on scroll via Framer Motion.
+ * Viewport-fitted PlaceCom hero combining the crimson geometric lattice
+ * with razor-sharp vector frame/corner motifs, official white emblem, and
+ * dynamic animated typography so the entire banner fits at 100% zoom cleanly.
  */
 export function AboutHero({ section }: AboutHeroProps) {
     const containerRef = useRef<HTMLElement>(null);
@@ -27,141 +25,137 @@ export function AboutHero({ section }: AboutHeroProps) {
         offset: ["start start", "end start"],
     });
 
-    // Subtle parallax: background moves slower than scroll
-    const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
-    const contentY = useTransform(scrollYProgress, [0, 1], ["0%", "12%"]);
-    const opacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
+    const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "12%"]);
+    const contentOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
+
+    const headingText = section.heading || "The Placement Committee";
+    const subheadingText =
+        section.subheading ||
+        "Internships, Placements & Careers at Ashoka University";
 
     return (
-        <section
-            ref={containerRef}
-            className={cn(
-                "relative min-h-[92vh] flex items-center justify-center overflow-hidden",
-                section.className
-            )}
-            aria-label="About PlaceCom hero"
-        >
-            {/* ── Background ────────────────────────────────────────────────── */}
-            <motion.div
-                className="absolute inset-0 -z-10"
-                style={{ y: bgY }}
-            >
-                {section.backgroundImage ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                        src={section.backgroundImage}
-                        alt="PlaceCom team"
-                        className="w-full h-full object-cover"
-                    />
-                ) : (
-                    /* Placeholder gradient — replace with real team photo */
-                    <div className="w-full h-full bg-gradient-to-br from-primary/90 via-primary/70 to-secondary/80" />
+        <div className="w-full py-2 sm:py-3">
+            <section
+                ref={containerRef}
+                className={cn(
+                    "relative mx-auto flex w-full min-h-[340px] sm:min-h-0 sm:aspect-video max-w-[min(100%,calc((100dvh-6.75rem)*16/9))] items-center justify-center overflow-hidden rounded-lg bg-[#be2122] shadow-md",
+                    section.className
                 )}
-            </motion.div>
-
-            {/* ── Overlay ───────────────────────────────────────────────────── */}
-            <div className="absolute inset-0 -z-10 bg-black/55 backdrop-blur-[1px]" />
-
-            {/* ── Subtle grain texture ──────────────────────────────────────── */}
-            <div
-                className="absolute inset-0 -z-10 opacity-[0.04]"
-                style={{
-                    backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E\")",
-                }}
-            />
-
-            {/* ── Content ───────────────────────────────────────────────────── */}
-            <motion.div
-                className="relative z-10 text-center px-4 max-w-4xl mx-auto"
-                style={{ y: contentY, opacity }}
+                aria-label="About PlaceCom hero"
             >
-                {/* Eyebrow label */}
+                {/* ── Crimson Geometric Lattice Background ────────────────────── */}
                 <motion.div
-                    initial={{ opacity: 0, y: 16 }}
+                    className="absolute inset-0 z-0"
+                    initial={{ opacity: 0.9, scale: 1.02 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                    style={{ y: bgY }}
+                >
+                    {section.backgroundImage ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                            src={section.backgroundImage}
+                            alt="PlaceCom geometric pattern"
+                            className="h-full w-full object-cover object-center"
+                        />
+                    ) : (
+                        <div className="h-full w-full bg-gradient-to-br from-[#be2122] via-[#a31b1c] to-[#163c60]" />
+                    )}
+                </motion.div>
+
+                {/* ── Crisp White Inset Frame (Responsive on All Aspect Ratios) ── */}
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-3 sm:inset-5 z-10 border-2 sm:border-[3px] border-white/95"
+                />
+
+                {/* ── Exact Navy Corner Circles matching Banner Accent Overlay ── */}
+                <svg
+                    viewBox="0 0 1376 768"
+                    preserveAspectRatio="xMidYMid slice"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+                >
+                    <circle cx="1320" cy="88" r="273" fill="#163C60" />
+                    <circle cx="87" cy="712" r="172" fill="#163C60" />
+                </svg>
+
+                {/* ── Top-Left Official PlaceCom Emblem (Crisp White) ─────────── */}
+                <motion.div
+                    initial={{ opacity: 0, y: -8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, ease: "easeOut" }}
-                    className="mb-6"
+                    transition={{ duration: 0.5, delay: 0.15, ease: "easeOut" }}
+                    className="pointer-events-none absolute top-[7.5%] left-[6.5%] sm:top-[6.5%] sm:left-[4.2%] z-20"
                 >
-                    <span className="inline-flex items-center gap-2 text-xs font-medium tracking-[0.2em] uppercase text-white/60 border border-white/20 rounded-sm px-4 py-2">
-                        Ashoka University
-                    </span>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                        src="/placecom_logo.png"
+                        alt="Placement Committee Logo"
+                        className="h-8 sm:h-11 md:h-14 w-auto object-contain brightness-0 invert drop-shadow-sm"
+                    />
                 </motion.div>
 
-                {/* Main heading — TextAnimate blur-in by word */}
-                <TextAnimate
-                    animation="blurInUp"
-                    by="word"
-                    duration={0.7}
-                    as="h1"
-                    className="font-serif text-5xl md:text-6xl lg:text-7xl font-bold text-white leading-tight tracking-tight mb-6"
-                >
-                    {section.heading}
-                </TextAnimate>
-
-                {/* Subheading — TypingAnimation for dynamic feel */}
-                {section.subheading && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: 0.8, duration: 0.6 }}
-                        className="mb-10"
-                    >
-                        <TypingAnimation
-                            className="text-lg md:text-xl text-white/80 font-sans font-normal leading-relaxed"
-                            duration={30}
-                            delay={800}
-                            showCursor={false}
-                        >
-                            {section.subheading}
-                        </TypingAnimation>
-                    </motion.div>
-                )}
-
-                {/* CTA buttons */}
-                {(section.cta?.href || section.secondaryCta?.href) && (
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 1.4, duration: 0.5, ease: "easeOut" }}
-                        className="flex flex-col sm:flex-row items-center justify-center gap-4"
-                    >
-                        {section.cta?.href && (
-                            <Link href={section.cta.href} className="w-full sm:w-auto">
-                                <InteractiveHoverButton
-                                    className="rounded-md w-full sm:w-auto bg-white text-foreground border-white hover:border-white font-semibold text-sm px-8 py-3"
-                                >
-                                    {section.cta.label || "Learn More"}
-                                </InteractiveHoverButton>
-                            </Link>
-                        )}
-                        {section.secondaryCta?.href && (
-                            <Link
-                                href={section.secondaryCta.href}
-                                className="inline-flex items-center gap-2 text-sm font-medium text-white/80 hover:text-white border border-white/30 hover:border-white/60 rounded-md px-8 py-3 transition-all duration-200"
-                            >
-                                {section.secondaryCta.label || "View More"}
-                            </Link>
-                        )}
-                    </motion.div>
-                )}
-            </motion.div>
-
-            {/* ── Scroll indicator ──────────────────────────────────────────── */}
-            <motion.div
-                className="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/50 flex flex-col items-center gap-1"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 2, duration: 0.6 }}
-                style={{ opacity }}
-            >
-                <span className="text-[10px] tracking-[0.2em] uppercase font-medium">Scroll</span>
+                {/* ── Dynamic Centered Editorial Content ──────────────────────── */}
                 <motion.div
-                    animate={{ y: [0, 6, 0] }}
-                    transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+                    className="relative z-30 mx-auto flex max-w-3xl flex-col items-center justify-center px-8 sm:px-14 text-center"
+                    style={{ opacity: contentOpacity }}
                 >
-                    <ChevronDown className="size-5" />
+                    <TextAnimate
+                        animation="blurInUp"
+                        by="word"
+                        duration={0.65}
+                        as="h1"
+                        className="font-serif text-2xl sm:text-4xl md:text-5xl lg:text-[3.25rem] font-bold uppercase tracking-[0.04em] text-[#FAF7F0] leading-[1.12] drop-shadow-[0_2px_8px_rgba(0,0,0,0.22)]"
+                    >
+                        {headingText}
+                    </TextAnimate>
+
+                    {subheadingText && (
+                        <motion.div
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.45, duration: 0.45, ease: "easeOut" }}
+                            className="mt-3 sm:mt-4 inline-block bg-[#163C60] px-3.5 sm:px-6 py-1.5 sm:py-2 shadow-md"
+                        >
+                            <TypingAnimation
+                                className="font-serif text-[11px] sm:text-sm md:text-base font-medium text-[#FAF7F0] tracking-wide"
+                                duration={22}
+                                delay={550}
+                                showCursor={false}
+                            >
+                                {subheadingText}
+                            </TypingAnimation>
+                        </motion.div>
+                    )}
+
+                    {(section.cta?.href || section.secondaryCta?.href) && (
+                        <motion.div
+                            initial={{ opacity: 0, y: 14 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 1.05, duration: 0.45, ease: "easeOut" }}
+                            className="mt-5 sm:mt-7 flex flex-row items-center justify-center gap-3"
+                        >
+                            {section.cta?.href && (
+                                <Link href={section.cta.href}>
+                                    <InteractiveHoverButton
+                                        className="rounded-md bg-white text-foreground border-white hover:border-white font-semibold text-xs sm:text-sm px-5 py-2 sm:px-7 sm:py-2.5 shadow-lg shadow-black/20"
+                                    >
+                                        {section.cta.label || "Connect with Us"}
+                                    </InteractiveHoverButton>
+                                </Link>
+                            )}
+                            {section.secondaryCta?.href && (
+                                <Link
+                                    href={section.secondaryCta.href}
+                                    className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-white hover:text-white bg-black/25 border border-white/40 hover:border-white/75 rounded-md px-5 py-2 sm:px-7 sm:py-2.5 transition-all duration-200"
+                                >
+                                    {section.secondaryCta.label || "View More"}
+                                </Link>
+                            )}
+                        </motion.div>
+                    )}
                 </motion.div>
-            </motion.div>
-        </section>
+            </section>
+        </div>
     );
 }

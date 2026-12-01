@@ -3,6 +3,40 @@ import path from "path";
 import { simpleParser } from "mailparser";
 import { format, parseISO } from "date-fns";
 
+/**
+ * Builds the weekly newsletter heading from ISO dates, keeping both months
+ * (and years when needed) when the range spans across a month boundary.
+ */
+function formatNewsletterTitle(
+  fromDate: string,
+  toDate: string,
+  explicitTitle?: string
+): string {
+  if (explicitTitle) return explicitTitle;
+
+  if (!fromDate || !toDate) return "PlaceCom Weekly";
+
+  const from = parseISO(fromDate);
+  const to = parseISO(toDate);
+  if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) {
+    return "PlaceCom Weekly";
+  }
+  const fromDay = format(from, "do");
+  const toDay = format(to, "do");
+  const fromMonth = format(from, "MMMM");
+  const toMonth = format(to, "MMMM");
+  const fromYear = format(from, "yyyy");
+  const toYear = format(to, "yyyy");
+
+  if (fromYear !== toYear) {
+    return `Weekly for ${fromDay} ${fromMonth} ${fromYear} to ${toDay} ${toMonth} ${toYear}`;
+  }
+  if (fromMonth !== toMonth) {
+    return `Weekly for ${fromDay} ${fromMonth} to ${toDay} ${toMonth}`;
+  }
+  return `Weekly for ${fromDay} to ${toDay} ${toMonth}`;
+}
+
 export default async function NewsletterPage() {
   const newslettersDir = path.join(process.cwd(), "content/newsletters");
   let latestNewsletterData = null;
@@ -10,7 +44,10 @@ export default async function NewsletterPage() {
 
   try {
     // 1. Find the latest newsletter from Keystatic collection
-    const folders = await fs.readdir(newslettersDir);
+    const dirEntries = await fs.readdir(newslettersDir, { withFileTypes: true });
+    const folders = dirEntries
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name);
     if (folders.length > 0) {
       // Just taking the first folder for now, assuming they sort alphabetically or there's only one.
       // Better approach: parse all index.json and sort by date
@@ -69,14 +106,11 @@ export default async function NewsletterPage() {
     htmlContent = "<p>Error loading the newsletter content.</p>";
   }
 
-  // Format dates nicely, e.g. "1st to 7th August"
-  const from = parseISO(latestNewsletterData.fromDate);
-  const to = parseISO(latestNewsletterData.toDate);
-  
-  // Custom format logic for "1st to 7th August"
-  const formatDay = (date: Date) => format(date, "do");
-  const month = format(to, "MMMM"); // use 'to' month
-  const titleText = latestNewsletterData.title || `Weekly for ${formatDay(from)} to ${formatDay(to)} ${month}`;
+  const titleText = formatNewsletterTitle(
+    latestNewsletterData.fromDate,
+    latestNewsletterData.toDate,
+    latestNewsletterData.title
+  );
 
   return (
     <div className="container mx-auto px-1 md:px-4 py-8 md:py-12 max-w-5xl">
