@@ -60,7 +60,7 @@ export function AboutHero({ section }: AboutHeroProps) {
             </motion.div>
 
             {/* ── Overlay ───────────────────────────────────────────────────── */}
-            <div className="absolute inset-0 -z-10 bg-black/55 backdrop-blur-[1px]" />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/20 via-black/30 to-black/40" />
 
             {/* ── Subtle grain texture ──────────────────────────────────────── */}
             <div
@@ -75,28 +75,18 @@ export function AboutHero({ section }: AboutHeroProps) {
                 className="relative z-10 text-center px-4 max-w-4xl mx-auto"
                 style={{ y: contentY, opacity }}
             >
-                {/* Eyebrow label */}
-                <motion.div
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, ease: "easeOut" }}
-                    className="mb-6"
-                >
-                    <span className="inline-flex items-center gap-2 text-xs font-medium tracking-[0.2em] uppercase text-white/60 border border-white/20 rounded-sm px-4 py-2">
-                        Ashoka University
-                    </span>
-                </motion.div>
-
                 {/* Main heading — TextAnimate blur-in by word */}
-                <TextAnimate
-                    animation="blurInUp"
-                    by="word"
-                    duration={0.7}
-                    as="h1"
-                    className="font-serif text-5xl md:text-6xl lg:text-7xl font-bold text-white leading-tight tracking-tight mb-6"
-                >
-                    {section.heading}
-                </TextAnimate>
+                {section.heading && (
+                    <TextAnimate
+                        animation="blurInUp"
+                        by="word"
+                        duration={0.7}
+                        as="h1"
+                        className="font-serif text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-white leading-tight tracking-tight mb-5 drop-shadow-sm"
+                    >
+                        {section.heading}
+                    </TextAnimate>
+                )}
 
                 {/* Subheading — TypingAnimation for dynamic feel */}
                 {section.subheading && (
@@ -104,10 +94,10 @@ export function AboutHero({ section }: AboutHeroProps) {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         transition={{ delay: 0.8, duration: 0.6 }}
-                        className="mb-10"
+                        className="mb-9 max-w-2xl mx-auto"
                     >
                         <TypingAnimation
-                            className="text-lg md:text-xl text-white/80 font-sans font-normal leading-relaxed"
+                            className="text-base sm:text-lg md:text-xl text-white/90 font-sans font-normal leading-relaxed drop-shadow-sm"
                             duration={30}
                             delay={800}
                             showCursor={false}
