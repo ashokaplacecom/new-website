@@ -6,7 +6,7 @@ sections:
     value:
       heading: The Placement Committee
       subheading: Connecting Ashoka's brightest minds with the world's best opportunities.
-      backgroundImage: /images/uploads/sections/0/value/backgroundImage.jpeg
+      backgroundImage: /images/uploads/sections/0/value/backgroundImage.jpg
       cta:
         label: Connect with Us
         href: /contact
