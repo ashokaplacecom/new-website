@@ -69,14 +69,19 @@ export default async function NewsletterPage() {
     htmlContent = "<p>Error loading the newsletter content.</p>";
   }
 
-  // Format dates nicely, e.g. "1st to 7th August"
+  // Format dates nicely, e.g. "1st to 7th August" or "28th November to 5th December"
   const from = parseISO(latestNewsletterData.fromDate);
   const to = parseISO(latestNewsletterData.toDate);
   
-  // Custom format logic for "1st to 7th August"
+  // Custom format logic for same-month vs cross-month ranges
   const formatDay = (date: Date) => format(date, "do");
-  const month = format(to, "MMMM"); // use 'to' month
-  const titleText = latestNewsletterData.title || `Weekly for ${formatDay(from)} to ${formatDay(to)} ${month}`;
+  const fromMonth = format(from, "MMMM");
+  const toMonth = format(to, "MMMM");
+  const isSameMonthAndYear = format(from, "yyyy-MM") === format(to, "yyyy-MM");
+  const formattedTitle = isSameMonthAndYear
+    ? `Weekly for ${formatDay(from)} to ${formatDay(to)} ${toMonth}`
+    : `Weekly for ${formatDay(from)} ${fromMonth} to ${formatDay(to)} ${toMonth}`;
+  const titleText = latestNewsletterData.title || formattedTitle;
 
   return (
     <div className="container mx-auto px-1 md:px-4 py-8 md:py-12 max-w-5xl">
