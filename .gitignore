@@ -48,3 +48,6 @@ client_secret.json
 /.codegraph/
 /.cursor/
 /.gemini/
+
+# runtime uploads
+/uploads/

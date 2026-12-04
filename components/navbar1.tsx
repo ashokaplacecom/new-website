@@ -1,18 +1,15 @@
 "use client";
 
-import { Users, ChartLine, Menu, Presentation, LogIn } from "lucide-react";
-import Link from "next/link";
+import { Menu, LogIn } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { signIn } from "next-auth/react";
 
-import { usePathname } from "next/navigation";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { NoiseBackground } from "@/components/ui/noise-background";
 import { TextAnimate } from "@/components/ui/text-animate";
 
 
@@ -69,7 +66,7 @@ const Navbar1 = ({
     url: "/",
     src: "/placecom_logo.png",
     alt: "PlaceCom Logo",
-    title: "Connect Placecom",
+    title: "Connect PlaceCom",
   },
   menu = [
     { title: "Home", url: "/" },
@@ -95,8 +92,7 @@ const Navbar1 = ({
     {
       title: "Resources",
       url: "/resources",
-      requiresAuth: true,
-      description: "Access all PlaceCom resources — guides, templates, and more.",
+      description: "Access all PlaceCom resources — guides, templates, and events calendar.",
     },
     {
       title: "Office Hours",
@@ -113,8 +109,6 @@ const Navbar1 = ({
   const { data: session, status } = useSession();
   const isAuthenticated = status === "authenticated";
   const isLoading = status === "loading";
-  const pathname = usePathname();
-  const isInToolbox = pathname?.startsWith("/toolbox") || pathname?.startsWith("/duperset");
 
   return (
     <section className={cn("sticky top-0 z-50 w-full border-b border-border bg-background py-4", className)}>
@@ -150,29 +144,12 @@ const Navbar1 = ({
               // Skeleton placeholder while session loads
               <div className="h-8 w-8 rounded-full bg-muted animate-pulse" />
             ) : isAuthenticated && session ? (
-              <>
-                {!isInToolbox && (
-                  <Link href="/toolbox">
-                    <NoiseBackground
-                      containerClassName="h-9 rounded-full p-0 px-5 shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all duration-300 cursor-pointer border border-primary-foreground/10 bg-primary dark:bg-primary group hover:scale-[1.02] active:scale-[0.98]"
-                      className="flex h-full items-center justify-center"
-                      gradientColors={["var(--chart-1)", "var(--chart-2)", "var(--chart-5)"]}
-                      noiseIntensity={0.15}
-                    >
-                      <span className="text-sm font-bold tracking-tight text-primary-foreground drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)]">
-                        Toolbox
-                      </span>
-                    </NoiseBackground>
-                  </Link>
-                )}
-
-                <UserNav session={session} />
-              </>
+              <UserNav session={session} />
             ) : (
               <Button
                 size="sm"
                 className="gap-2"
-                onClick={() => signIn("google", { callbackUrl: "/toolbox" })}
+                onClick={() => signIn("google", { callbackUrl: "/" })}
               >
                 <LogIn className="h-4 w-4" />
                 Sign in
@@ -228,32 +205,17 @@ const Navbar1 = ({
                       )}
                     </Accordion>
 
-                    {(!isAuthenticated || !isInToolbox) && (
+                    {!isAuthenticated && (
                       <div className="flex flex-col gap-3">
-                        {isAuthenticated ? (
-                          <Link href="/toolbox">
-                            <NoiseBackground
-                              containerClassName="h-11 rounded-full p-0 px-6 shadow-xl shadow-primary/20 hover:shadow-primary/30 transition-all duration-300 cursor-pointer border border-primary-foreground/10 bg-primary dark:bg-primary group hover:scale-[1.02] active:scale-[0.98]"
-                              className="flex h-full items-center justify-center"
-                              gradientColors={["var(--chart-1)", "var(--chart-2)", "var(--chart-5)"]}
-                              noiseIntensity={0.15}
-                            >
-                              <span className="text-base font-bold tracking-tight text-primary-foreground drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
-                                Enter Toolbox
-                              </span>
-                            </NoiseBackground>
-                          </Link>
-                        ) : (
-                          <Button
-                            className="gap-2"
-                            onClick={() =>
-                              signIn("google", { callbackUrl: "/toolbox" })
-                            }
-                          >
-                            <LogIn className="h-4 w-4" />
-                            Sign in with Google
-                          </Button>
-                        )}
+                        <Button
+                          className="gap-2"
+                          onClick={() =>
+                            signIn("google", { callbackUrl: "/" })
+                          }
+                        >
+                          <LogIn className="h-4 w-4" />
+                          Sign in with Google
+                        </Button>
                       </div>
                     )}
                   </div>

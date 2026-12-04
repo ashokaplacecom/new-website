@@ -8,7 +8,7 @@ const Logo = ({ className }: { className?: string }) => {
         alt="PlaceCom Logo"
         className="h-8 object-contain"
       />
-      <span className='text-xl font-semibold'>Connect Placecom</span>
+      <span className='text-xl font-semibold'>Connect PlaceCom</span>
     </div>
   )
 }

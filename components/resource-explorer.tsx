@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -16,11 +16,14 @@ import {
   Home,
   ArrowLeft,
   BookOpen,
+  Calendar,
   X,
   ExternalLink,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ResourceNode } from '@/lib/resources';
+import EventsCalendar from '@/components/events-calendar/events-calendar';
+import type { Event as CalendarEvent } from '@/components/events-calendar/types/calendar';
 
 interface BreadcrumbItem {
   name: string;
@@ -31,6 +34,8 @@ interface ResourceExplorerProps {
   nodes: ResourceNode[];
   breadcrumbs: BreadcrumbItem[];
   currentNode: ResourceNode | null;
+  initialEvents?: CalendarEvent[];
+  initialTab?: 'resources' | 'calendar';
 }
 
 function getFileIcon(ext?: string) {
@@ -228,8 +233,32 @@ function countFiles(node: ResourceNode): number {
   return (node.children ?? []).reduce((sum, child) => sum + countFiles(child), 0);
 }
 
-export function ResourceExplorer({ nodes, breadcrumbs, currentNode }: ResourceExplorerProps) {
+export function ResourceExplorer({
+  nodes,
+  breadcrumbs,
+  currentNode,
+  initialEvents = [],
+  initialTab = 'resources',
+}: ResourceExplorerProps) {
   const [previewNode, setPreviewNode] = useState<ResourceNode | null>(null);
+  const [activeTab, setActiveTab] = useState<'resources' | 'calendar'>(initialTab);
+
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
+
+  const handleTabChange = (tab: 'resources' | 'calendar') => {
+    setActiveTab(tab);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      if (tab === 'calendar') {
+        url.searchParams.set('tab', 'calendar');
+      } else {
+        url.searchParams.delete('tab');
+      }
+      window.history.replaceState(null, '', url.toString());
+    }
+  };
 
   const folders = nodes.filter(n => n.type === 'folder');
   const files = nodes.filter(n => n.type === 'file');
@@ -254,120 +283,166 @@ export function ResourceExplorer({ nodes, breadcrumbs, currentNode }: ResourceEx
             >
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/20 text-primary-foreground text-xs font-semibold tracking-widest uppercase mb-4">
                 <BookOpen className="w-3.5 h-3.5" />
-                PlaceCom MasterDrive
+                PlaceCom MasterDrive & Calendar
               </div>
               <h1 className="text-3xl md:text-5xl font-bold tracking-tight mb-3">
                 Resources
               </h1>
               <p className="text-base text-muted/80 max-w-xl">
-                All PlaceCom resources in one place — from resume guides to case interview textbooks.
+                All PlaceCom resources in one place — from resume guides and case interview textbooks to upcoming campus talks, sessions, and events.
               </p>
             </motion.div>
           </div>
         </div>
 
         <div className="max-w-5xl mx-auto px-4 py-8">
-          {/* Breadcrumbs */}
-          <nav className="flex items-center gap-1 text-sm mb-6 flex-wrap">
-            <Link href="/resources" className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors">
-              <Home className="w-4 h-4" />
-            </Link>
-            {breadcrumbs.slice(1).map((crumb, i) => (
-              <React.Fragment key={crumb.href}>
-                <ChevronRight className="w-4 h-4 text-muted-foreground/50 shrink-0" />
-                {i === breadcrumbs.length - 2 ? (
-                  <span className="font-semibold text-foreground truncate max-w-[200px]">{crumb.name}</span>
-                ) : (
-                  <Link href={crumb.href} className="text-muted-foreground hover:text-foreground transition-colors truncate max-w-[180px]">
-                    {crumb.name}
-                  </Link>
-                )}
-              </React.Fragment>
-            ))}
-          </nav>
-
-          {/* Back button if inside a folder */}
-          {breadcrumbs.length > 1 && (
-            <Link
-              href={parentHref}
-              className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors group"
+          {/* Section Switcher: MasterDrive Resources vs Events Calendar */}
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+            <div
+              role="tablist"
+              aria-label="Resources sections"
+              className="inline-flex items-center gap-1 rounded-2xl bg-muted/60 p-1.5 border border-border/50"
             >
-              <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
-              Back
-            </Link>
-          )}
-
-          {isFilePage && currentNode ? (
-            // Direct file view
-            <div className="rounded-2xl border bg-card shadow-sm overflow-hidden">
-              <div className="flex items-center justify-between px-6 py-4 border-b">
-                <div className="flex items-center gap-3">
-                  {getFileIcon(currentNode.ext)}
-                  <span className="font-semibold">{currentNode.name}</span>
-                </div>
-                <div className="flex gap-2">
-                  <a
-                    href={currentNode.publicUrl}
-                    download={currentNode.name}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium"
-                  >
-                    <Download className="w-4 h-4" /> Download
-                  </a>
-                </div>
-              </div>
-              {currentNode.ext === 'pdf' && (
-                <iframe
-                  src={currentNode.publicUrl}
-                  className="w-full h-[80vh]"
-                  title={currentNode.name}
-                />
-              )}
-              {['mp4', 'mov', 'avi'].includes(currentNode.ext ?? '') && (
-                <div className="p-6 flex justify-center bg-black">
-                  <video src={currentNode.publicUrl} controls className="max-w-full rounded-xl max-h-[70vh]" />
-                </div>
-              )}
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'resources'}
+                onClick={() => handleTabChange('resources')}
+                className={cn(
+                  'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer',
+                  activeTab === 'resources'
+                    ? 'bg-background text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                <BookOpen className="w-4 h-4" />
+                MasterDrive Resources
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'calendar'}
+                onClick={() => handleTabChange('calendar')}
+                className={cn(
+                  'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer',
+                  activeTab === 'calendar'
+                    ? 'bg-background text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground'
+                )}
+              >
+                <Calendar className="w-4 h-4" />
+                Events Calendar
+              </button>
             </div>
+          </div>
+
+          {activeTab === 'calendar' ? (
+            <EventsCalendar events={initialEvents} embedded />
           ) : (
             <>
-              {/* Folders */}
-              {folders.length > 0 && (
-                <section className="mb-8">
-                  <h2 className="text-xs font-semibold tracking-widest uppercase text-muted-foreground mb-3">
-                    Folders — {folders.length}
-                  </h2>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {folders.map(node => (
-                      <FolderCard key={node.path} node={node} />
-                    ))}
-                  </div>
-                </section>
+              {/* Breadcrumbs */}
+              <nav className="flex items-center gap-1 text-sm mb-6 flex-wrap">
+                <Link href="/resources" className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors">
+                  <Home className="w-4 h-4" />
+                </Link>
+                {breadcrumbs.slice(1).map((crumb, i) => (
+                  <React.Fragment key={crumb.href}>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground/50 shrink-0" />
+                    {i === breadcrumbs.length - 2 ? (
+                      <span className="font-semibold text-foreground truncate max-w-[200px]">{crumb.name}</span>
+                    ) : (
+                      <Link href={crumb.href} className="text-muted-foreground hover:text-foreground transition-colors truncate max-w-[180px]">
+                        {crumb.name}
+                      </Link>
+                    )}
+                  </React.Fragment>
+                ))}
+              </nav>
+
+              {/* Back button if inside a folder */}
+              {breadcrumbs.length > 1 && (
+                <Link
+                  href={parentHref}
+                  className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors group"
+                >
+                  <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
+                  Back
+                </Link>
               )}
 
-              {/* Files */}
-              {files.length > 0 && (
-                <section>
-                  <h2 className="text-xs font-semibold tracking-widest uppercase text-muted-foreground mb-3">
-                    Files — {files.length}
-                  </h2>
-                  <div className="rounded-xl border bg-card overflow-hidden divide-y divide-border/50">
-                    {files.map(node => (
-                      <div key={node.path} className="px-2 py-1">
-                        <FileRow
-                          node={node}
-                          onClick={() => setPreviewNode(node)}
-                        />
-                      </div>
-                    ))}
+              {isFilePage && currentNode ? (
+                // Direct file view
+                <div className="rounded-2xl border bg-card shadow-sm overflow-hidden">
+                  <div className="flex items-center justify-between px-6 py-4 border-b">
+                    <div className="flex items-center gap-3">
+                      {getFileIcon(currentNode.ext)}
+                      <span className="font-semibold">{currentNode.name}</span>
+                    </div>
+                    <div className="flex gap-2">
+                      <a
+                        href={currentNode.publicUrl}
+                        download={currentNode.name}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium"
+                      >
+                        <Download className="w-4 h-4" /> Download
+                      </a>
+                    </div>
                   </div>
-                </section>
-              )}
-
-              {folders.length === 0 && files.length === 0 && (
-                <div className="flex flex-col items-center justify-center py-20 text-muted-foreground gap-3">
-                  <FolderOpen className="w-12 h-12 opacity-30" />
-                  <p className="text-sm">This folder is empty.</p>
+                  {currentNode.ext === 'pdf' && (
+                    <iframe
+                      src={currentNode.publicUrl}
+                      className="w-full h-[80vh]"
+                      title={currentNode.name}
+                    />
+                  )}
+                  {['mp4', 'mov', 'avi'].includes(currentNode.ext ?? '') && (
+                    <div className="p-6 flex justify-center bg-black">
+                      <video src={currentNode.publicUrl} controls className="max-w-full rounded-xl max-h-[70vh]" />
+                    </div>
+                  )}
                 </div>
+              ) : (
+                <>
+                  {/* Folders */}
+                  {folders.length > 0 && (
+                    <section className="mb-8">
+                      <h2 className="text-xs font-semibold tracking-widest uppercase text-muted-foreground mb-3">
+                        Folders — {folders.length}
+                      </h2>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {folders.map(node => (
+                          <FolderCard key={node.path} node={node} />
+                        ))}
+                      </div>
+                    </section>
+                  )}
+
+                  {/* Files */}
+                  {files.length > 0 && (
+                    <section>
+                      <h2 className="text-xs font-semibold tracking-widest uppercase text-muted-foreground mb-3">
+                        Files — {files.length}
+                      </h2>
+                      <div className="rounded-xl border bg-card overflow-hidden divide-y divide-border/50">
+                        {files.map(node => (
+                          <div key={node.path} className="px-2 py-1">
+                            <FileRow
+                              node={node}
+                              onClick={() => setPreviewNode(node)}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+
+                  {folders.length === 0 && files.length === 0 && (
+                    <div className="flex flex-col items-center justify-center py-20 text-muted-foreground gap-3">
+                      <FolderOpen className="w-12 h-12 opacity-30" />
+                      <p className="text-sm">This folder is empty.</p>
+                    </div>
+                  )}
+                </>
               )}
             </>
           )}

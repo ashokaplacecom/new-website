@@ -16,11 +16,30 @@ export type ContactFormState =
     | { status: 'success' }
     | { status: 'error'; message: string };
 
+function getOptionalString(source: unknown, key: string): string | undefined {
+    if (source instanceof FormData) {
+        const value = source.get(key);
+        return typeof value === 'string' ? value : undefined;
+    }
+    if (source && typeof source === 'object') {
+        const value = (source as Record<string, unknown>)[key];
+        return typeof value === 'string' ? value : undefined;
+    }
+    return undefined;
+}
+
 export async function sendContactEmail(
     input: unknown
 ): Promise<ContactFormState> {
     // Validate
-    const parsed = contactSchema.safeParse(input);
+    const normalizedInput = {
+        fullName: getOptionalString(input, 'fullName'),
+        email: getOptionalString(input, 'email'),
+        subject: getOptionalString(input, 'subject'),
+        message: getOptionalString(input, 'message'),
+    };
+
+    const parsed = contactSchema.safeParse(normalizedInput);
     if (!parsed.success) {
         return {
             status: 'error',
@@ -30,14 +49,7 @@ export async function sendContactEmail(
 
     const { fullName, email, subject, message } = parsed.data;
 
-    const recipient = process.env.CONTACT_EMAIL_RECIPIENT;
-    if (!recipient) {
-        console.error('[sendContactEmail] CONTACT_EMAIL_RECIPIENT is not set.');
-        return {
-            status: 'error',
-            message: 'Server configuration error. Please try again later.',
-        };
-    }
+    const recipient = process.env.CONTACT_EMAIL_RECIPIENT || 'connect.placecom@ashoka.edu.in';
 
     const template = contactUsEmail({
         fullName,

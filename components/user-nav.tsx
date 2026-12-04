@@ -2,7 +2,7 @@
 
 import { signOut } from "next-auth/react";
 import { Session } from "next-auth";
-import { LogOut, Wrench, User } from "lucide-react";
+import { LogOut, User } from "lucide-react";
 import Link from "next/link";
 import {
   DropdownMenu,
@@ -56,13 +56,6 @@ export function UserNav({ session }: UserNavProps) {
         </DropdownMenuLabel>
 
         <DropdownMenuSeparator />
-
-        <DropdownMenuItem asChild>
-          <Link href="/toolbox" className="flex items-center gap-2 cursor-pointer">
-            <Wrench className="h-4 w-4" />
-            <span>Toolbox</span>
-          </Link>
-        </DropdownMenuItem>
 
         <DropdownMenuItem asChild>
           <Link href="/submit-opportunity" className="flex items-center gap-2 cursor-pointer">

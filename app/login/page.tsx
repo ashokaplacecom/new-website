@@ -3,12 +3,11 @@
 import { signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import Image from "next/image";
 
 function LoginContent() {
   const searchParams = useSearchParams();
   const error = searchParams.get("error");
-  const callbackUrl = searchParams.get("callbackUrl") ?? "/toolbox";
+  const callbackUrl = searchParams.get("callbackUrl") ?? "/";
 
   const isAccessDenied = error === "AccessDenied";
 
@@ -48,7 +47,7 @@ function LoginContent() {
             </div>
             <div className="text-center">
               <h1 className="text-2xl font-bold tracking-tight text-foreground">
-                Connect Placecom
+                Connect PlaceCom
               </h1>
               <p className="text-sm text-muted-foreground mt-1">
                 Ashoka University Placement Committee
@@ -62,7 +61,7 @@ function LoginContent() {
           {/* Headline */}
           <div className="text-center space-y-1">
             <h2 className="text-lg font-semibold text-foreground">
-              Sign in to access the Toolbox
+              Sign in to Connect PlaceCom
             </h2>
             <p className="text-sm text-muted-foreground">
               Restricted to{" "}

@@ -121,9 +121,6 @@ function FieldError({ message }: { message?: string }) {
 
 /* ─── Progress bar ─── */
 function ProgressBar({ step }: { step: Step }) {
-    const steps: Step[] = ["intro", "upload", "success"];
-    const manualSteps: Step[] = ["intro", "manual", "success"];
-
     const pct =
         step === "intro" ? 33
             : step === "upload" || step === "manual" ? 66
@@ -367,13 +364,13 @@ export function ExternalOpportunityForm() {
                             <span className="text-primary">Registration Form</span>
                         </h1>
                         <p className="text-base text-muted-foreground leading-relaxed max-w-md">
-                            Placement Committee invites faculty, departments, students, and
+                            The Placement Committee invites faculty, departments, students, and
                             external organizations to submit openings for internships, research
                             &amp; other projects, campus jobs, and full-time roles for the
                             Ashokan community.
                         </p>
                         <p className="text-base text-muted-foreground leading-relaxed max-w-md mt-4">
-                            We've built this platform to ensure that valuable opportunities
+                            We&apos;ve built this platform to ensure that valuable opportunities
                             reach and empower Ashoka students — helping them explore career
                             paths, gain real-world experience, and grow professionally.
                         </p>
@@ -384,7 +381,7 @@ export function ExternalOpportunityForm() {
                         {[
                             { icon: RefreshCcwDot, label: "Reviewed within 2–3 business days" },
                             { icon: Lock, label: "Internal notes are confidential to PlaceCom" },
-                            { icon: HelpCircle, label: "Reach us at placecom@ashoka.edu.in for queries" },
+                            { icon: HelpCircle, label: "Reach us at connect.placecom@ashoka.edu.in for queries" },
                         ].map(({ icon: Icon, label }) => (
                             <div key={label} className="flex items-center gap-3">
                                 <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-muted shrink-0">
@@ -486,7 +483,7 @@ export function ExternalOpportunityForm() {
                                                     Opportunity title
                                                 </FieldLabel>
                                                 <FieldHint>
-                                                    A clear, concise title for the role or opportunity (e.g., "Summer Research Intern — Economics Lab").
+                                                    A clear, concise title for the role or opportunity (e.g., &quot;Summer Research Intern — Economics Lab&quot;).
                                                 </FieldHint>
                                                 <input
                                                     id="opp-title"
@@ -923,7 +920,7 @@ function PlacecomNotes({
             <div className="flex items-center gap-2">
                 <Lock className="w-3.5 h-3.5 text-muted-foreground" />
                 <FieldLabel htmlFor="opp-placecom-notes">
-                    Anything else you'd like to add, specifically for PlaceCom?
+                    Anything else you&apos;d like to add, specifically for PlaceCom?
                 </FieldLabel>
             </div>
             <FieldHint>

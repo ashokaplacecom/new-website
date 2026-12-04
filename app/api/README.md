@@ -102,7 +102,7 @@ This document provides a detailed overview of all public API endpoints available
   - **Required Fields:**
     - `submitter_email` (string)
   - **Optional Fields:** `title`, `recruiting_body`, `deadline`, `jd_link`, `isRolling` ("true"/"false"), `role`, `category`, `compensation`, `duration`, `eligibility`, `skills` (JSON array or comma‑separated), `apply_url`, `placecom_notes`, `job_description`, `eligibility_restrictions`, `apply_method`, plus work‑arrangement related fields.
-  - **File Field:** `jd_file` (PDF/Doc) – uploaded to Supabase bucket `opportunity-jds`.
+  - **File Field:** `jd_file` (PDF/Doc) – see also `/api/uploads/[folder]/[filename]` for local disk upload storage (`uploads/{recruiters,feedback}/`) used by public form submissions.
 - **Success Response (201):**
   ```json
   {
@@ -115,138 +115,12 @@ This document provides a detailed overview of all public API endpoints available
 
 ---
 
-## Duperset – Major/Minor Change Workflow
+## Uploads Storage
 
-### Archive Retrieval
-- **Path:** `/api/duperset/major-minor-change/archives`
-- **Method:** `POST`
-- **Purpose:** Retrieve archived major/minor change requests for a student.
-- **Request Body (JSON):** `{ "email": "student@example.com" }`
-- **Success Response (200):**
-  ```json
-  {
-    "success": true,
-    "data": [
-      {
-        "raised_at": "2026-03-20T10:00:00Z",
-        "modified_at": "2026-03-22T15:30:00Z",
-        "modified_by": "poc@example.com",
-        "status": "approved"
-      }
-    ]
-  }
-  ```
-- **Error Responses:** `400` (missing email), `404` (email not found), `500`.
-- **GET:** Simple health check returning a message.
-
-### Create Request
-- **Path:** `/api/duperset/major-minor-change/create`
-- **Method:** `POST`
-- **Purpose:** Submit a new major/minor change request.
-- **Request Body (JSON):**
-  ```json
-  {
-    "studentId": 123,
-    "email": "student@example.com",
-    "currentMajor": "Computer Science",
-    "currentMinor": "Math",
-    "prospectiveMajor": "Data Science",
-    "prospectiveMinor": "Statistics"
-  }
-  ```
-  - At least one of `currentMajor`, `currentMinor`, `prospectiveMajor`, `prospectiveMinor` must be provided.
-- **Success Response (200):**
-  ```json
-  {
-    "success": true,
-    "message": "Major/Minor change request submitted successfully.",
-    "requestId": 456
-  }
-  ```
-- **Error Responses:** `400` (validation), `404` (student not found), `409` (pending request exists or count exhausted), `500`.
-- **GET:** Health endpoint.
-
-### Modify Request (Approve / Reject)
-- **Path:** `/api/duperset/major-minor-change/modify`
-- **Method:** `POST`
-- **Purpose:** Leadership POC approves or rejects a pending request.
-- **Request Body (JSON):**
-  ```json
-  {
-    "requestId": 456,
-    "method": "approved",   // or "rejected"
-    "pocNote": "Approved after review",
-    "pocId": 12
-  }
-  ```
-- **Success Response (200):**
-  ```json
-  {
-    "success": true,
-    "message": "Major/Minor Change Request approved successfully.",
-    "requestId": 456,
-    "method": "approved"
-  }
-  ```
-- **Error Responses:** `400` (missing/invalid fields), `404` (POC or request not found), `409` (request not pending), `500`.
-- **GET:** Health endpoint.
-
-### Request Status
-- **Path:** `/api/duperset/major-minor-change/status`
-- **Method:** `POST`
-- **Purpose:** Retrieve the latest pending request status for a student (if within 7 days).
-- **Request Body (JSON):** `{ "email": "student@example.com" }`
-- **Success Response (200):**
-  ```json
-  {
-    "success": true,
-    "data": {
-      "raised_at": "2026-04-01T09:00:00Z",
-      "modified_at": null,
-      "modified_by": null,
-      "status": "pending"
-    }
-  }
-  ```
-  - If no recent request, `data` will be `null`.
-- **Error Responses:** `400`, `404`, `500`.
-- **GET:** Simple health message.
-
----
-
-## Duperset – OTP Workflow
-
-### Generate OTP
-- **Path:** `/api/duperset/otp/generate`
-- **Method:** `POST`
-- **Purpose:** Generate a one‑time password for a student and email it.
-- **Request Body (JSON):** `{ "email": "student@example.com" }`
-  - Only the whitelisted email (`soham.tulsyan_ug2023@ashoka.edu.in`) is allowed in the current implementation.
-- **Success Response (200):**
-  ```json
-  { "success": true, "message": "OTP sent successfully." }
-  ```
-- **Error Responses:** `400` (missing/invalid email), `404` (email not found), `409` (pending request), `500`.
-- **GET:** Health endpoint.
-
-### Verify OTP
-- **Path:** `/api/duperset/otp/verify`
-- **Method:** `POST`
-- **Purpose:** Verify a previously generated OTP.
-- **Request Body (JSON):**
-  ```json
-  { "email": "student@example.com", "otp": "1234" }
-  ```
-- **Success Response (200):**
-  ```json
-  {
-    "success": true,
-    "message": "OTP verified successfully.",
-    "studentId": 123
-  }
-  ```
-- **Error Responses:** `400` (missing fields), `401/403` (invalid OTP), `500`.
-- **GET:** Health endpoint.
+- **Path:** `/api/uploads/[folder]/[filename]` (`folder` ∈ `recruiters`, `feedback`)
+- **Method:** `GET`
+- **Purpose:** Serve uploaded PDF/document attachments stored locally on disk under `uploads/{folder}/` (used by `/recruiters` and `/feedback` server actions).
+- **Notes:** Publicly readable so email recipients (`connect.placecom@ashoka.edu.in`) can open attachment links without requiring an Ashoka session cookie.
 
 ---
 
@@ -255,7 +129,6 @@ This document provides a detailed overview of all public API endpoints available
 The `_lib` directory contains utility modules used by the API routes:
 - `cors.ts` – CORS middleware configuration.
 - `mailer.ts` – Wrapper around Gmail API for sending templated emails.
-- `verifyOtp.ts` – Logic for OTP verification against Supabase.
 - `withAuth.ts` – Higher‑order function to enforce authentication on protected routes.
 
 These files are **not** exposed as HTTP endpoints but are imported by the route handlers above.

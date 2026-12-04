@@ -1,6 +1,6 @@
 'use client'
 
-import { InstagramIcon, LinkedinIcon, TwitterIcon, MailIcon } from 'lucide-react'
+import { InstagramIcon, MailIcon } from 'lucide-react'
 
 import { Separator } from '@/components/ui/separator'
 
@@ -40,9 +40,6 @@ const Footer = () => {
         </div>
 
         <div className='flex flex-1 items-center justify-end gap-4 pr-4 md:pr-0'>
-          <a href='https://www.linkedin.com/showcase/ashoka-university-career-development-office' target='_blank' className='transition-transform hover:scale-110'>
-            <LinkedinIcon className='size-5 text-[#0077b5]' />
-          </a>
           <a href='https://www.instagram.com/placecomashoka/' target='_blank' className='transition-transform hover:scale-110'>
             <InstagramIcon className='size-5 text-[#E1306C]' />
           </a>
@@ -56,10 +53,7 @@ const Footer = () => {
 
       <div className='mx-auto flex max-w-7xl justify-center px-4 py-8 sm:px-6'>
         <p className='text-center font-medium text-sm md:text-base text-balance'>
-          {`©${new Date().getFullYear()}`}{' '}
-          <a href='https://ashoka.edu.in' className='hover:underline'>
-            Connect Placement Committee, Ashoka University
-          </a>
+          {`©${new Date().getFullYear()} Connect Placement Committee, Ashoka University`}
         </p>
       </div>
     </footer>

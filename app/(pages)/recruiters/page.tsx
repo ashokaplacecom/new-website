@@ -5,7 +5,7 @@ import { motion } from "motion/react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Briefcase, Building2, User, Mail, Send, Loader2, CheckCircle2, AlertTriangle, ArrowRight, FileText, Type, Paperclip } from "lucide-react";
+import { Briefcase, Building2, User, Mail, Loader2, CheckCircle2, AlertTriangle, ArrowRight, FileText, Type, Paperclip } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { sendRecruiterEmail } from "./actions";
@@ -13,12 +13,12 @@ import { RichTextEditor } from "@/components/ui/rich-text-editor";
 
 /* ─── Schema ─── */
 const recruiterSchema = z.object({
-    fullName: z.string().min(2, "Name must be at least 2 characters"),
-    email: z.string().min(1, "Work email is required").email("Please enter a valid email address"),
-    company: z.string().min(2, "Company name is required"),
-    opportunityType: z.string().min(2, "Please select an option"),
-    subject: z.string().min(2, "Subject line is required"),
-    message: z.string().max(20000, "Message is too long").optional().or(z.literal("")),
+    fullName: z.string().min(2, "Full name must be at least 2 characters."),
+    email: z.string().min(1, "Work email is required.").email("Please enter a valid work email address."),
+    company: z.string().min(2, "Organization name is required."),
+    opportunityType: z.string().min(2, "Please select an option."),
+    subject: z.string().min(2, "Subject line is required."),
+    message: z.string().max(20000, "Message cannot exceed 20,000 characters.").optional().or(z.literal("")),
 });
 
 type RecruiterValues = z.infer<typeof recruiterSchema>;
@@ -82,7 +82,7 @@ export default function RecruiterPage() {
             return;
         }
         if (file.size > 5 * 1024 * 1024) {
-            setFileError("File must be less than 5MB");
+            setFileError("The attached file must be smaller than 5 MB.");
             setDocumentFile(null);
             return;
         }
@@ -92,7 +92,7 @@ export default function RecruiterPage() {
 
     const handleSubmit = useCallback(async (values: RecruiterValues) => {
         if (activeTab === "hire" && !documentFile) {
-            setFileError("Please attach a Job Description or relevant document.");
+            setFileError("Please attach a job description or supporting document.");
             return;
         }
 
@@ -107,7 +107,7 @@ export default function RecruiterPage() {
             // Append tab indicator so we know what they chose if needed, but opportunityType handles it
             fd.append("opportunityType", values.opportunityType);
             fd.append("subject", values.subject);
-            fd.append("message", values.message);
+            fd.append("message", values.message ?? "");
             if (documentFile) {
                 fd.append("document", documentFile);
             }
@@ -116,13 +116,24 @@ export default function RecruiterPage() {
             
             if (result.status === "success") {
                 setIsSuccess(true);
-                form.reset();
+                form.reset({
+                    fullName: "",
+                    email: "",
+                    company: "",
+                    opportunityType: activeTab === "know" ? "General Inquiry" : "",
+                    subject: "",
+                    message: "",
+                });
                 setDocumentFile(null);
+                setFileError(null);
+                if (fileInputRef.current) {
+                    fileInputRef.current.value = "";
+                }
             } else if (result.status === "error") {
-                setApiError(result.message ?? "Failed to send your inquiry. Please try again.");
+                setApiError(result.message ?? "Unable to submit your inquiry at this time. Please try again.");
             }
         } catch {
-            setApiError("Network error. Please try again.");
+            setApiError("A network error occurred. Please try again.");
         } finally {
             setIsLoading(false);
         }
@@ -143,10 +154,10 @@ export default function RecruiterPage() {
                             Corporate Partnerships
                         </div>
                         <h1 className="text-4xl md:text-6xl font-bold tracking-tight leading-tight mb-6">
-                            Partner with Ashoka
+                            Partner with Ashoka University
                         </h1>
                         <p className="text-lg md:text-xl text-muted/80 max-w-2xl mx-auto font-light leading-relaxed">
-                            Connect with our Placement Committee to recruit exceptional talent or explore long-term institutional partnerships.
+                            Connect with the Placement Committee at Ashoka University to recruit graduating talent or establish long-term institutional partnerships.
                         </p>
                     </motion.div>
                 </div>
@@ -168,11 +179,16 @@ export default function RecruiterPage() {
                             </div>
                             <h2 className="text-3xl font-bold text-foreground mb-4">Inquiry Received</h2>
                             <p className="text-base text-muted-foreground max-w-md mx-auto mb-8">
-                                Thank you for your interest in partnering with Ashoka University. Our team will reach out to you shortly.
+                                Thank you for your interest in collaborating with Ashoka University. A representative from our team will review your inquiry and respond shortly.
                             </p>
                             <Button
                                 variant="outline"
-                                onClick={() => setIsSuccess(false)}
+                                onClick={() => {
+                                    setIsSuccess(false);
+                                    if (activeTab === "know") {
+                                        form.setValue("opportunityType", "General Inquiry");
+                                    }
+                                }}
                                 className="h-12 px-8 rounded-xl font-medium"
                             >
                                 Submit Another Inquiry
@@ -188,6 +204,7 @@ export default function RecruiterPage() {
                                         setActiveTab("hire");
                                         form.setValue("opportunityType", "");
                                         form.clearErrors("opportunityType");
+                                        setFileError(null);
                                     }}
                                     className={cn(
                                         "flex-1 py-3 text-sm font-semibold rounded-lg transition-all",
@@ -196,14 +213,15 @@ export default function RecruiterPage() {
                                             : "text-muted-foreground hover:text-foreground"
                                     )}
                                 >
-                                    Hire from Us
+                                    Recruitment Inquiries
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => {
                                         setActiveTab("know");
-                                        form.setValue("opportunityType", "Get to Know Us");
+                                        form.setValue("opportunityType", "General Inquiry");
                                         form.clearErrors("opportunityType");
+                                        setFileError(null);
                                     }}
                                     className={cn(
                                         "flex-1 py-3 text-sm font-semibold rounded-lg transition-all",
@@ -212,18 +230,18 @@ export default function RecruiterPage() {
                                             : "text-muted-foreground hover:text-foreground"
                                     )}
                                 >
-                                    Get to Know Us
+                                    Institutional Engagement
                                 </button>
                             </div>
 
                             <div className="mb-10 text-center md:text-left">
                                 <h2 className="text-2xl md:text-3xl font-semibold text-foreground tracking-tight">
-                                    {activeTab === "hire" ? "Initiate Hiring Partnership" : "Connect with Us"}
+                                    {activeTab === "hire" ? "Initiate a Recruitment Partnership" : "Institutional & Campus Engagement"}
                                 </h2>
                                 <p className="text-sm md:text-base text-muted-foreground mt-2">
                                     {activeTab === "hire" 
-                                        ? "Leave your details below and a dedicated team member will contact you to facilitate the hiring process." 
-                                        : "Leave your details below and we will reach out to discuss talks, visits, and other collaborations."}
+                                        ? "Please provide your contact details and role requirements below. A member of our team will contact you to coordinate the recruitment process." 
+                                        : "Please provide your details below to discuss campus visits, guest lectures, or broader institutional collaborations."}
                                 </p>
                             </div>
 
@@ -235,7 +253,7 @@ export default function RecruiterPage() {
                                     </label>
                                     <input
                                         type="text"
-                                        placeholder="Jane Doe"
+                                        placeholder="Enter your full name"
                                         {...form.register("fullName")}
                                         disabled={isLoading}
                                         className={inputClass(!!errors.fullName)}
@@ -250,7 +268,7 @@ export default function RecruiterPage() {
                                     </label>
                                     <input
                                         type="email"
-                                        placeholder="jane@company.com"
+                                        placeholder="name@organization.com"
                                         {...form.register("email")}
                                         disabled={isLoading}
                                         className={inputClass(!!errors.email)}
@@ -265,7 +283,7 @@ export default function RecruiterPage() {
                                     </label>
                                     <input
                                         type="text"
-                                        placeholder="e.g. McKinsey & Company, Microsoft"
+                                        placeholder="e.g., McKinsey & Company, Microsoft"
                                         {...form.register("company")}
                                         disabled={isLoading}
                                         className={inputClass(!!errors.company)}
@@ -273,38 +291,36 @@ export default function RecruiterPage() {
                                     {errors.company && <p className="text-xs text-destructive">{errors.company.message}</p>}
                                 </div>
 
-                                {/* Opportunity Type (Only for Hire from Us) */}
-                                {activeTab === "hire" && (
-                                    <div className="space-y-2 md:col-span-2">
-                                        <label className="text-sm font-semibold text-foreground flex items-center gap-2">
-                                            <Briefcase className="w-4 h-4 text-primary" /> Opportunity Type <span className="text-destructive">*</span>
-                                        </label>
-                                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-2">
-                                            {HIRE_OPP_TYPES.map((type) => {
-                                                const isSelected = form.watch("opportunityType") === type;
-                                                return (
-                                                    <button
-                                                        key={type}
-                                                        type="button"
-                                                        onClick={() => {
-                                                            form.setValue("opportunityType", type);
-                                                            form.clearErrors("opportunityType");
-                                                        }}
-                                                        className={cn(
-                                                            "text-left px-4 py-3 rounded-xl border text-sm font-medium transition-all",
-                                                            isSelected
-                                                                ? "bg-primary border-primary text-primary-foreground shadow-md"
-                                                                : "bg-background border-border text-foreground hover:border-primary/50"
-                                                        )}
-                                                    >
-                                                        {type}
-                                                    </button>
-                                                );
-                                            })}
-                                        </div>
-                                        {errors.opportunityType && <p className="text-xs text-destructive mt-1">{errors.opportunityType.message}</p>}
+                                {/* Opportunity / Engagement Type */}
+                                <div className="space-y-2 md:col-span-2">
+                                    <label className="text-sm font-semibold text-foreground flex items-center gap-2">
+                                        <Briefcase className="w-4 h-4 text-primary" /> {activeTab === "hire" ? "Opportunity Type" : "Engagement Type"} <span className="text-destructive">*</span>
+                                    </label>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-2">
+                                        {currentOppTypes.map((type) => {
+                                            const isSelected = form.watch("opportunityType") === type;
+                                            return (
+                                                <button
+                                                    key={type}
+                                                    type="button"
+                                                    onClick={() => {
+                                                        form.setValue("opportunityType", type);
+                                                        form.clearErrors("opportunityType");
+                                                    }}
+                                                    className={cn(
+                                                        "text-left px-4 py-3 rounded-xl border text-sm font-medium transition-all",
+                                                        isSelected
+                                                            ? "bg-primary border-primary text-primary-foreground shadow-md"
+                                                            : "bg-background border-border text-foreground hover:border-primary/50"
+                                                    )}
+                                                >
+                                                    {type}
+                                                </button>
+                                            );
+                                        })}
                                     </div>
-                                )}
+                                    {errors.opportunityType && <p className="text-xs text-destructive mt-1">{errors.opportunityType.message}</p>}
+                                </div>
                                 
                                 {/* Subject Line */}
                                 <div className="space-y-2 md:col-span-2">
@@ -313,7 +329,7 @@ export default function RecruiterPage() {
                                     </label>
                                     <input
                                         type="text"
-                                        placeholder={activeTab === "hire" ? "e.g. Campus Recruitment Drive 2026" : "e.g. Exploring Institutional Partnership"}
+                                        placeholder={activeTab === "hire" ? "e.g., Campus Recruitment Drive 2026" : "e.g., Institutional Partnership Inquiry"}
                                         {...form.register("subject")}
                                         disabled={isLoading}
                                         className={inputClass(!!errors.subject)}
@@ -328,11 +344,11 @@ export default function RecruiterPage() {
                                     </label>
                                     <p className="text-xs text-muted-foreground mb-2">
                                         {activeTab === "hire" 
-                                            ? "Provide a job description, roles, timeline, or questions you have." 
-                                            : "Provide details about your organization, proposed visit, or questions you have."}
+                                            ? "Please share the job description, open roles, recruitment timeline, or any specific questions." 
+                                            : "Please share details regarding your organization, proposed campus engagement, or any inquiries."}
                                     </p>
                                     <RichTextEditor
-                                        value={form.watch("message")}
+                                        value={form.watch("message") ?? ""}
                                         onChange={(val) => {
                                             form.setValue("message", val);
                                             form.clearErrors("message");
@@ -350,8 +366,8 @@ export default function RecruiterPage() {
                                     </label>
                                     <p className="text-xs text-muted-foreground mb-2">
                                         {activeTab === "hire" 
-                                            ? "Attach JD PDFs, brochures, or other supporting documents (Max 5MB)."
-                                            : "Attach company profiles, brochures, or other supporting documents (Max 5MB)."}
+                                            ? "Attach job description PDFs, brochures, or other supporting documents (maximum 5 MB)."
+                                            : "Attach organization profiles, brochures, or other supporting documents (maximum 5 MB)."}
                                     </p>
                                     <div 
                                         className={cn(
@@ -377,13 +393,13 @@ export default function RecruiterPage() {
                                                 <FileText className="h-8 w-8 text-primary" />
                                                 <p className="text-sm font-medium text-foreground">{documentFile.name}</p>
                                                 <p className="text-xs text-muted-foreground">{(documentFile.size / 1024 / 1024).toFixed(2)} MB</p>
-                                                <Button type="button" variant="link" className="h-auto p-0 text-xs text-destructive mt-1" onClick={(e) => { e.stopPropagation(); setDocumentFile(null); }}>Remove file</Button>
+                                                <Button type="button" variant="link" className="h-auto p-0 text-xs text-destructive mt-1" onClick={(e) => { e.stopPropagation(); setDocumentFile(null); setFileError(null); if (fileInputRef.current) { fileInputRef.current.value = ""; } }}>Remove file</Button>
                                             </div>
                                         ) : (
                                             <div className="flex flex-col items-center gap-2 text-center text-muted-foreground">
                                                 <Paperclip className="h-8 w-8 text-muted-foreground/50" />
-                                                <p className="text-sm font-medium">Click to upload a document</p>
-                                                <p className="text-xs">PDF, DOC, DOCX up to 5MB</p>
+                                                <p className="text-sm font-medium">Select a document to upload</p>
+                                                <p className="text-xs">PDF, DOC, DOCX, or TXT (maximum 5 MB)</p>
                                             </div>
                                         )}
                                     </div>
@@ -408,7 +424,7 @@ export default function RecruiterPage() {
                                         {isLoading ? (
                                             <>
                                                 <Loader2 className="h-5 w-5 animate-spin mr-2" />
-                                                Sending Inquiry & Uploading...
+                                                Submitting Inquiry...
                                             </>
                                         ) : (
                                             <>
@@ -418,7 +434,7 @@ export default function RecruiterPage() {
                                         )}
                                     </Button>
                                     <p className="text-center text-xs text-muted-foreground mt-6">
-                                        By submitting this form, you agree to be contacted by Ashoka University's Career Development Office.
+                                        By submitting this form, you consent to being contacted by the Placement Committee and the Career Development Office at Ashoka University.
                                     </p>
                                 </div>
                             </div>

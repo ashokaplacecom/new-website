@@ -1,7 +1,7 @@
 import { getPageContent, getJsonData } from "@/lib/content";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
 import type { Metadata } from "next";
-import { EpisodeDescription } from "./episode-description";
+import { PodcastEpisodesGrid, type PodcastEpisode } from "./podcast-episodes-grid";
 
 export const metadata: Metadata = {
     title: "Podcast — Connect PlaceCom",
@@ -10,13 +10,6 @@ export const metadata: Metadata = {
 };
 
 /* ─── Types ─── */
-interface PodcastEpisode {
-    id: string;
-    title: string;
-    spotifyEmbedUrl: string;
-    description: string;
-}
-
 interface PodcastData {
     episodes: PodcastEpisode[];
 }
@@ -41,37 +34,7 @@ export default function PodcastPage() {
                 </div>
 
                 {/* ── Episodes Grid ── */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-                    {episodes.map((ep) => (
-                        <div
-                            key={ep.id}
-                            className="flex flex-col rounded-2xl border bg-card overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300"
-                        >
-                            {/* Spotify embed */}
-                            <iframe
-                                id={`podcast-embed-${ep.id}`}
-                                src={ep.spotifyEmbedUrl}
-                                width="100%"
-                                height="152"
-                                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                                loading="lazy"
-                                className="block shrink-0"
-                                title={ep.title}
-                            />
-
-                            {/* Card body */}
-                            <div className="flex flex-col gap-1.5 p-4 flex-1">
-                                <p className="text-sm font-semibold text-foreground leading-snug line-clamp-2">
-                                    {ep.title}
-                                </p>
-                                <EpisodeDescription
-                                    description={ep.description}
-                                    spotifyEmbedUrl={ep.spotifyEmbedUrl}
-                                />
-                            </div>
-                        </div>
-                    ))}
-                </div>
+                <PodcastEpisodesGrid episodes={episodes} />
 
             </div>
         </main>

@@ -23,7 +23,7 @@ sections:
         - label: Office Hours
           value: '150'
           suffix: +
-        - label: 'Verifications Processed '
+        - label: 'Verifications Processed'
           value: '8000'
           suffix: +
   - discriminant: content
@@ -42,26 +42,26 @@ sections:
             From recruitment cycles and employer engagement to placement
             coordination, we help create a seamless experience for both students
             and organisations.
-          text: Something something
+          text: End-to-end recruitment coordination and campus placement support.
         - title: Internships & Career Resources
           description: >-
             We equip students with the tools and confidence to navigate every
-            stage of the recruitment journey. By analysing past data to curate
+            stage of the recruitment journey by analysing past data to curate
             resources that provide actionable insights, proven pathways of
-            successfully placed students, industry insights and market trends.
-            Additionally through resume reviews, mock interviews, SOP guidance,
+            successfully placed students, industry insights, and market trends.
+            Additionally, through resume reviews, mock interviews, SOP guidance,
             office hours, and skill-building workshops, we provide practical
             support tailored to students across academic backgrounds and career
             interests.
-          text: Hoga kuch
+          text: Data-driven preparation resources, workshops, and personalised guidance.
         - title: Industry Connects
           description: >-
             We build meaningful connections between the Ashoka community and the
             professional world. Through curated speaker sessions, panel
             discussions, networking opportunities, engagements with alumni and
-            industry leaders and the PlaceCom podcast we bring diverse
+            industry leaders, and the PlaceCom podcast, we bring diverse
             perspectives and real-world insights to campus.
-          text: Idk
+          text: Speaker sessions, alumni engagement, and industry networking.
         - title: Verification & Documentation
           description: >-
             We streamline the administrative processes that support students
@@ -69,7 +69,7 @@ sections:
             and degree attestations to profile checks and other essential
             documentation, we ensure that every step is handled accurately and
             efficiently.
-          text: IDek what ts is
+          text: Offer letter verification, degree attestations, and profile checks.
   - discriminant: content
     value:
       id: get-in-touch

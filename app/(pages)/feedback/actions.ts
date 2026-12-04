@@ -3,8 +3,7 @@
 import { z } from 'zod';
 import { sendMail } from '@/app/api/_lib/mailer';
 import { feedbackInboundEmail } from '@/content/emails/templates/feedback_inbound';
-import { uploadFile } from '@/lib/supabase/storage/upload';
-import { createClient } from '@/lib/supabase/server';
+import { saveUploadedFile, UploadValidationError } from '@/app/api/uploads/_storage';
 
 const feedbackSchema = z.object({
     fullName: z.string().optional(),
@@ -18,14 +17,19 @@ export type FeedbackFormState =
     | { status: 'success' }
     | { status: 'error'; message: string };
 
+function getOptionalString(formData: FormData, key: string): string | undefined {
+    const value = formData.get(key);
+    return typeof value === 'string' ? value : undefined;
+}
+
 export async function sendFeedbackEmail(
     formData: FormData
 ): Promise<FeedbackFormState> {
     const input = {
-        fullName: formData.get('fullName'),
-        email: formData.get('email'),
-        issueType: formData.get('issueType'),
-        description: formData.get('description'),
+        fullName: getOptionalString(formData, 'fullName'),
+        email: getOptionalString(formData, 'email'),
+        issueType: getOptionalString(formData, 'issueType'),
+        description: getOptionalString(formData, 'description'),
     };
 
     const parsed = feedbackSchema.safeParse(input);
@@ -39,30 +43,25 @@ export async function sendFeedbackEmail(
     const { fullName, email, issueType, description } = parsed.data;
 
     let attachmentUrl: string | null = null;
-    const documentFile = formData.get('document') as File | null;
+    const rawDocument = formData.get('document');
+    const documentFile = rawDocument instanceof File ? rawDocument : null;
 
-    if (documentFile && documentFile.size > 0) {
+    if (documentFile && (documentFile.size > 0 || documentFile.name.trim().length > 0)) {
         try {
-            const timestamp = Date.now();
-            const safeName = documentFile.name.replace(/[^a-zA-Z0-9.\-_]/g, '_');
-            const filePath = `feedback/${timestamp}-${safeName}`;
-
-            const uploaded = await uploadFile({
-                bucket: 'opportunity-jds', // Reusing this bucket since it's already public and working
-                path: filePath,
-                file: documentFile,
-                contentType: documentFile.type || undefined,
-                admin: true,
-            });
-
-            const supabase = await createClient();
-            const { data: { publicUrl } } = supabase.storage
-                .from('opportunity-jds')
-                .getPublicUrl(uploaded.path);
-            
-            attachmentUrl = publicUrl;
-        } catch (uploadErr: any) {
+            const uploaded = await saveUploadedFile('feedback', documentFile);
+            attachmentUrl = uploaded.url;
+        } catch (uploadErr: unknown) {
+            if (uploadErr instanceof UploadValidationError) {
+                return {
+                    status: 'error',
+                    message: uploadErr.message,
+                };
+            }
             console.error('[sendFeedbackEmail] File upload failed:', uploadErr);
+            return {
+                status: 'error',
+                message: 'Failed to upload the attachment. Please try again or submit without it.',
+            };
         }
     }
 

@@ -14,16 +14,16 @@ import contactData from "@/content/data/contact.json";
 
 /* ─── Schema ─── */
 const contactSchema = z.object({
-    fullName: z.string().min(2, "Full name must be at least 2 characters"),
+    fullName: z.string().min(2, "Full name must be at least 2 characters."),
     email: z
         .string()
-        .min(1, "Email is required")
-        .email("Please enter a valid email address"),
-    subject: z.string().min(3, "Subject must be at least 3 characters"),
+        .min(1, "Email address is required.")
+        .email("Please enter a valid email address."),
+    subject: z.string().min(3, "Subject must be at least 3 characters."),
     message: z
         .string()
-        .min(20, "Message must be at least 20 characters")
-        .max(2000, "Message cannot exceed 2000 characters"),
+        .min(20, "Message must be at least 20 characters.")
+        .max(2000, "Message cannot exceed 2,000 characters."),
 });
 
 type ContactValues = z.infer<typeof contactSchema>;
@@ -72,10 +72,10 @@ export default function ContactPage() {
                 setIsSuccess(true);
                 form.reset();
             } else if (result.status === "error") {
-                setApiError(result.message ?? "Failed to send your message. Please try again.");
+                setApiError(result.message ?? "Unable to send your message at this time. Please try again.");
             }
         } catch {
-            setApiError("Failed to send your message. Please try again.");
+            setApiError("Unable to send your message at this time. Please try again.");
         } finally {
             setIsLoading(false);
         }
@@ -99,8 +99,8 @@ export default function ContactPage() {
                                     <Briefcase className="h-5 w-5" />
                                 </div>
                                 <div>
-                                    <p className="font-semibold text-foreground">Are you a recruiter?</p>
-                                    <p className="text-sm text-muted-foreground">Click here to partner with us</p>
+                                    <p className="font-semibold text-foreground">Recruiting from Ashoka University?</p>
+                                    <p className="text-sm text-muted-foreground">Explore campus recruitment and institutional partnerships</p>
                                 </div>
                             </div>
                             <ChevronRight className="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary" />
@@ -108,12 +108,12 @@ export default function ContactPage() {
                         {/* Title */}
                         <div>
                             <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground leading-tight mb-4 mt-2">
-                                Contact us
+                                Contact Us
                             </h1>
                             <p className="text-base text-muted-foreground leading-relaxed max-w-md">
-                                Have a question or want to get in touch? We are always
-                                looking for ways to improve our services. Reach out and
-                                let us know how we can help you.
+                                For inquiries regarding placements, internships, or committee
+                                initiatives, please submit a message and a member of our team
+                                will respond promptly.
                             </p>
                         </div>
 
@@ -195,16 +195,16 @@ export default function ContactPage() {
                                         transition={{ delay: 0.25 }}
                                         className="space-y-2"
                                     >
-                                        <h2 className="text-xl font-semibold text-foreground">Message sent!</h2>
+                                        <h2 className="text-xl font-semibold text-foreground">Message Sent</h2>
                                         <p className="text-sm text-muted-foreground max-w-xs">
-                                            Thanks for reaching out. We&apos;ll get back to you as soon as possible.
+                                            Thank you for your inquiry. A member of our team will review your message and respond shortly.
                                         </p>
                                     </motion.div>
                                     <button
                                         onClick={() => setIsSuccess(false)}
                                         className="mt-2 text-sm text-primary hover:text-primary/80 underline underline-offset-2 transition-colors"
                                     >
-                                        Send another message
+                                        Send Another Message
                                     </button>
                                 </motion.div>
                             ) : (
@@ -216,22 +216,22 @@ export default function ContactPage() {
                                 >
                                     <div className="mb-2">
                                         <h2 className="text-lg font-semibold text-foreground tracking-tight">
-                                            Send us a message
+                                            Send a Message
                                         </h2>
                                         <p className="text-sm text-muted-foreground mt-0.5">
-                                            Fill in the form below and we&apos;ll get back to you shortly.
+                                            Please complete the form below, and our team will respond at the earliest opportunity.
                                         </p>
                                     </div>
 
                                     {/* Full Name */}
                                     <div className="space-y-1.5">
                                         <label htmlFor="contact-name" className="text-sm font-medium text-foreground">
-                                            Full name <span className="text-destructive">*</span>
+                                            Full Name <span className="text-destructive">*</span>
                                         </label>
                                         <input
                                             id="contact-name"
                                             type="text"
-                                            placeholder="Your full name"
+                                            placeholder="Enter your full name"
                                             {...form.register("fullName")}
                                             disabled={isLoading}
                                             className={cn(inputClass(!!errors.fullName), "h-11")}
@@ -250,12 +250,12 @@ export default function ContactPage() {
                                     {/* Email */}
                                     <div className="space-y-1.5">
                                         <label htmlFor="contact-email" className="text-sm font-medium text-foreground">
-                                            Email address <span className="text-destructive">*</span>
+                                            Email Address <span className="text-destructive">*</span>
                                         </label>
                                         <input
                                             id="contact-email"
                                             type="email"
-                                            placeholder="you@example.com"
+                                            placeholder="name@domain.com"
                                             {...form.register("email")}
                                             disabled={isLoading}
                                             className={cn(inputClass(!!errors.email), "h-11")}
@@ -279,7 +279,7 @@ export default function ContactPage() {
                                         <input
                                             id="contact-subject"
                                             type="text"
-                                            placeholder="What is this about?"
+                                            placeholder="Enter the subject of your inquiry"
                                             {...form.register("subject")}
                                             disabled={isLoading}
                                             className={cn(inputClass(!!errors.subject), "h-11")}
@@ -303,7 +303,7 @@ export default function ContactPage() {
                                         <textarea
                                             id="contact-message"
                                             rows={5}
-                                            placeholder="Type your message here…"
+                                            placeholder="Please provide the details of your inquiry…"
                                             {...form.register("message")}
                                             disabled={isLoading}
                                             className={cn(

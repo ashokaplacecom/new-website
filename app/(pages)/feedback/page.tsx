@@ -12,9 +12,9 @@ import { sendFeedbackEmail } from "./actions";
 
 const feedbackSchema = z.object({
     fullName: z.string().optional(),
-    email: z.string().email("Please enter a valid email address").optional().or(z.literal("")),
-    issueType: z.string().min(1, "Please select the type of feedback"),
-    description: z.string().min(10, "Please provide more details (at least 10 characters)").max(5000, "Message is too long"),
+    email: z.string().email("Please enter a valid email address.").optional().or(z.literal("")),
+    issueType: z.string().min(1, "Please select a feedback category."),
+    description: z.string().min(10, "Please provide at least 10 characters of detail.").max(5000, "Description cannot exceed 5,000 characters."),
 });
 
 type FeedbackValues = z.infer<typeof feedbackSchema>;
@@ -64,7 +64,7 @@ export default function FeedbackPage() {
             return;
         }
         if (file.size > 5 * 1024 * 1024) {
-            setFileError("File must be less than 5MB");
+            setFileError("The attached file must be smaller than 5 MB.");
             setDocumentFile(null);
             return;
         }
@@ -78,8 +78,8 @@ export default function FeedbackPage() {
         
         try {
             const fd = new FormData();
-            if (values.fullName) fd.append("fullName", values.fullName);
-            if (values.email) fd.append("email", values.email);
+            fd.append("fullName", values.fullName ?? "");
+            fd.append("email", values.email ?? "");
             fd.append("issueType", values.issueType);
             fd.append("description", values.description);
             if (documentFile) {
@@ -92,11 +92,15 @@ export default function FeedbackPage() {
                 setIsSuccess(true);
                 form.reset();
                 setDocumentFile(null);
+                setFileError(null);
+                if (fileInputRef.current) {
+                    fileInputRef.current.value = "";
+                }
             } else if (result.status === "error") {
-                setApiError(result.message ?? "Failed to send feedback. Please try again.");
+                setApiError(result.message ?? "Unable to submit feedback at this time. Please try again.");
             }
         } catch {
-            setApiError("Network error. Please try again.");
+            setApiError("A network error occurred. Please try again.");
         } finally {
             setIsLoading(false);
         }
@@ -113,10 +117,10 @@ export default function FeedbackPage() {
                         transition={{ duration: 0.5 }}
                     >
                         <h1 className="text-3xl md:text-5xl font-bold tracking-tight mb-4">
-                            Feedback & Support
+                            Feedback &amp; Support
                         </h1>
                         <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-                            Have a suggestion, concern, or feedback about our processes? Let us know so we can improve.
+                            Share suggestions, concerns, or observations regarding placement processes and student resources to assist us in maintaining high standards.
                         </p>
                     </motion.div>
                 </div>
@@ -134,16 +138,16 @@ export default function FeedbackPage() {
                             <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary/10 mb-6">
                                 <CheckCircle2 className="h-10 w-10 text-primary" />
                             </div>
-                            <h2 className="text-2xl font-bold text-foreground mb-3">Feedback Received!</h2>
+                            <h2 className="text-2xl font-bold text-foreground mb-3">Feedback Received</h2>
                             <p className="text-base text-muted-foreground max-w-sm mx-auto mb-8">
-                                Thank you for taking the time to help us improve. We appreciate your input!
+                                Thank you for taking the time to share your feedback. Your submission has been recorded and will be reviewed by the committee.
                             </p>
                             <Button
                                 variant="outline"
                                 onClick={() => setIsSuccess(false)}
                                 className="h-11 px-6 rounded-xl font-medium"
                             >
-                                Submit Another
+                                Submit Another Response
                             </Button>
                         </motion.div>
                     ) : (
@@ -152,7 +156,7 @@ export default function FeedbackPage() {
                             {/* Issue Type */}
                             <div className="space-y-3">
                                 <label className="text-sm font-semibold text-foreground flex items-center gap-2">
-                                    <MessageSquare className="w-4 h-4 text-primary" /> What is this regarding? <span className="text-destructive">*</span>
+                                    <MessageSquare className="w-4 h-4 text-primary" /> Category <span className="text-destructive">*</span>
                                 </label>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     {ISSUE_TYPES.map((type) => {
@@ -184,11 +188,11 @@ export default function FeedbackPage() {
                                 {/* Name */}
                                 <div className="space-y-2">
                                     <label className="text-sm font-semibold text-foreground flex items-center gap-2">
-                                        <User className="w-4 h-4 text-muted-foreground" /> Name (Optional)
+                                        <User className="w-4 h-4 text-muted-foreground" /> Full Name (Optional)
                                     </label>
                                     <input
                                         type="text"
-                                        placeholder="Jane Doe"
+                                        placeholder="Enter your full name"
                                         {...form.register("fullName")}
                                         disabled={isLoading}
                                         className={inputClass(!!errors.fullName)}
@@ -198,11 +202,11 @@ export default function FeedbackPage() {
                                 {/* Email */}
                                 <div className="space-y-2">
                                     <label className="text-sm font-semibold text-foreground flex items-center gap-2">
-                                        <Mail className="w-4 h-4 text-muted-foreground" /> Email (Optional)
+                                        <Mail className="w-4 h-4 text-muted-foreground" /> Email Address (Optional)
                                     </label>
                                     <input
                                         type="email"
-                                        placeholder="jane@ashoka.edu.in"
+                                        placeholder="name@ashoka.edu.in"
                                         {...form.register("email")}
                                         disabled={isLoading}
                                         className={inputClass(!!errors.email)}
@@ -216,9 +220,9 @@ export default function FeedbackPage() {
                                 <label className="text-sm font-semibold text-foreground">
                                     Details <span className="text-destructive">*</span>
                                 </label>
-                                <p className="text-xs text-muted-foreground mb-2">Please describe the issue or your suggestion in detail.</p>
+                                <p className="text-xs text-muted-foreground mb-2">Please provide a clear description of the issue or suggestion.</p>
                                 <textarea
-                                    placeholder="I noticed that..."
+                                    placeholder="Provide a detailed description of your feedback or concern…"
                                     {...form.register("description")}
                                     disabled={isLoading}
                                     rows={5}
@@ -230,7 +234,7 @@ export default function FeedbackPage() {
                             {/* File Upload */}
                             <div className="space-y-2">
                                 <label className="text-sm font-semibold text-foreground flex items-center gap-2">
-                                    <Paperclip className="w-4 h-4 text-muted-foreground" /> Attach Screenshot (Optional)
+                                    <Paperclip className="w-4 h-4 text-muted-foreground" /> Supporting Document or Screenshot (Optional)
                                 </label>
                                 <div 
                                     className={cn(
@@ -253,13 +257,13 @@ export default function FeedbackPage() {
                                         <div className="flex flex-col items-center gap-2 text-center">
                                             <p className="text-sm font-medium text-foreground">{documentFile.name}</p>
                                             <p className="text-xs text-muted-foreground">{(documentFile.size / 1024 / 1024).toFixed(2)} MB</p>
-                                            <Button type="button" variant="link" className="h-auto p-0 text-xs text-destructive mt-1" onClick={(e) => { e.stopPropagation(); setDocumentFile(null); }}>Remove file</Button>
+                                            <Button type="button" variant="link" className="h-auto p-0 text-xs text-destructive mt-1" onClick={(e) => { e.stopPropagation(); setDocumentFile(null); setFileError(null); if (fileInputRef.current) { fileInputRef.current.value = ""; } }}>Remove file</Button>
                                         </div>
                                     ) : (
                                         <div className="flex flex-col items-center gap-2 text-center text-muted-foreground">
                                             <Paperclip className="h-6 w-6 text-muted-foreground/50" />
-                                            <p className="text-sm font-medium">Click to upload a screenshot</p>
-                                            <p className="text-xs">Images or PDF up to 5MB</p>
+                                            <p className="text-sm font-medium">Select a file to upload</p>
+                                            <p className="text-xs">Accepted formats: Images or PDF (maximum 5 MB)</p>
                                         </div>
                                     )}
                                 </div>

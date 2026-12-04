@@ -8,16 +8,10 @@ const ALLOWED_ORIGINS = [
 ];
 
 // Page routes that require an authenticated session
-const PROTECTED_ROUTES = ["/toolbox", "/submit-opportunity", "/backend", "/admin"];
+const PROTECTED_ROUTES = ["/submit-opportunity", "/backend", "/admin"];
 
 export async function proxy(req: NextRequest) {
     const { pathname } = req.nextUrl;
-
-    // ── Redirect legacy /duperset URLs to /toolbox ─────────
-    if (pathname === "/duperset" || pathname.startsWith("/duperset/")) {
-        const newPath = pathname.replace(/^\/duperset/, "/toolbox");
-        return NextResponse.redirect(new URL(newPath, req.url), 307);
-    }
 
     // ── 1. API routes — CORS + API-key gate + Trailing Slash Bypass ─────────
     if (pathname.startsWith("/api/")) {
@@ -42,6 +36,15 @@ export async function proxy(req: NextRequest) {
             return NextResponse.next();
         }
 
+        // Public unauthenticated GET passthroughs (browser/email-client links send no Origin, cookie, or API key)
+        if (pathname.startsWith("/api/uploads/") && req.method === "GET") {
+            return NextResponse.next();
+        }
+
+        if ((pathname === "/api/events" || pathname === "/api/events/") && req.method === "GET") {
+            return NextResponse.next();
+        }
+
         // API key validation for all other /api/* routes
         const apiKey = req.headers.get("x-api-key");
         const isWebExtension = apiKey === process.env.API_KEY_WEB_EXTENSION;
@@ -50,11 +53,6 @@ export async function proxy(req: NextRequest) {
         const isPublicGet =
             pathname === "/api/duperset/external-opportunities" &&
             req.method === "GET";
-
-        // For the submission form, we allow POST without an API key IF the user is authenticated.
-        const isInternalSubmission =
-            pathname === "/api/duperset/external-opportunities" &&
-            req.method === "POST";
 
         if (!apiKey || (!isWebExtension && !isFrontend)) {
             // Check session status for internal/CMS routes
@@ -136,10 +134,6 @@ export async function proxy(req: NextRequest) {
         }
 
         // ── 3. Role-based access control ──────────────────────────────────────────
-        if (pathname.startsWith("/toolbox/pocs") && token.isPoc !== true) {
-            return NextResponse.redirect(new URL("/toolbox", req.url));
-        }
-
         // Only admins can access the backend CMS or the admin panel
         if ((pathname.startsWith("/backend") || pathname.startsWith("/keystatic") || pathname.startsWith("/admin")) && token.isAdmin !== true) {
             return NextResponse.redirect(new URL("/", req.url));
@@ -152,10 +146,6 @@ export async function proxy(req: NextRequest) {
 export const config = {
     matcher: [
         "/api/:path*",
-        "/toolbox",
-        "/toolbox/:path*",
-        "/duperset",
-        "/duperset/:path*",
         "/submit-opportunity",
         "/submit-opportunity/:path*",
         "/backend",

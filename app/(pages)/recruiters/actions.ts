@@ -3,8 +3,7 @@
 import { z } from 'zod';
 import { sendMail } from '@/app/api/_lib/mailer';
 import { recruiterInboundEmail } from '@/content/emails/templates/recruiter_inbound';
-import { uploadFile } from '@/lib/supabase/storage/upload';
-import { createClient } from '@/lib/supabase/server';
+import { saveUploadedFile, UploadValidationError } from '@/app/api/uploads/_storage';
 
 const recruiterSchema = z.object({
     fullName: z.string().min(2),
@@ -20,17 +19,22 @@ export type RecruiterFormState =
     | { status: 'success' }
     | { status: 'error'; message: string };
 
+function getOptionalString(formData: FormData, key: string): string | undefined {
+    const value = formData.get(key);
+    return typeof value === 'string' ? value : undefined;
+}
+
 export async function sendRecruiterEmail(
     formData: FormData
 ): Promise<RecruiterFormState> {
     // Validate
     const input = {
-        fullName: formData.get('fullName'),
-        email: formData.get('email'),
-        company: formData.get('company'),
-        opportunityType: formData.get('opportunityType'),
-        subject: formData.get('subject'),
-        message: formData.get('message'),
+        fullName: getOptionalString(formData, 'fullName'),
+        email: getOptionalString(formData, 'email'),
+        company: getOptionalString(formData, 'company'),
+        opportunityType: getOptionalString(formData, 'opportunityType'),
+        subject: getOptionalString(formData, 'subject'),
+        message: getOptionalString(formData, 'message'),
     };
 
     const parsed = recruiterSchema.safeParse(input);
@@ -45,32 +49,21 @@ export async function sendRecruiterEmail(
 
     // Handle File Upload if present
     let attachmentUrl: string | null = null;
-    const documentFile = formData.get('document') as File | null;
+    const rawDocument = formData.get('document');
+    const documentFile = rawDocument instanceof File ? rawDocument : null;
 
-    if (documentFile && documentFile.size > 0) {
+    if (documentFile && (documentFile.size > 0 || documentFile.name.trim().length > 0)) {
         try {
-            const timestamp = Date.now();
-            const safeName = documentFile.name.replace(/[^a-zA-Z0-9.\-_]/g, '_');
-            const filePath = `recruiters/${timestamp}-${safeName}`;
-
-            const uploaded = await uploadFile({
-                bucket: 'opportunity-jds',
-                path: filePath,
-                file: documentFile,
-                contentType: documentFile.type || undefined,
-                admin: true,
-            });
-
-            // Get public URL
-            const supabase = await createClient();
-            const { data: { publicUrl } } = supabase.storage
-                .from('opportunity-jds')
-                .getPublicUrl(uploaded.path);
-            
-            attachmentUrl = publicUrl;
-        } catch (uploadErr: any) {
+            const uploaded = await saveUploadedFile('recruiters', documentFile);
+            attachmentUrl = uploaded.url;
+        } catch (uploadErr: unknown) {
+            if (uploadErr instanceof UploadValidationError) {
+                return {
+                    status: 'error',
+                    message: uploadErr.message,
+                };
+            }
             console.error('[sendRecruiterEmail] File upload failed:', uploadErr);
-            // We can choose to fail the whole form or just skip the attachment. We'll fail it.
             return {
                 status: 'error',
                 message: 'Failed to upload the document. Please try again or submit without it.',
@@ -78,14 +71,7 @@ export async function sendRecruiterEmail(
         }
     }
 
-    const recipient = process.env.CONTACT_EMAIL_RECIPIENT; // connect.placecom@ashoka.edu.in
-    if (!recipient) {
-        console.error('[sendRecruiterEmail] CONTACT_EMAIL_RECIPIENT is not set.');
-        return {
-            status: 'error',
-            message: 'Server configuration error. Please try again later.',
-        };
-    }
+    const recipient = process.env.CONTACT_EMAIL_RECIPIENT || 'connect.placecom@ashoka.edu.in';
 
     const template = recruiterInboundEmail({
         fullName,
@@ -93,7 +79,7 @@ export async function sendRecruiterEmail(
         company,
         opportunityType,
         subject,
-        message,
+        message: message ?? '',
         attachmentUrl,
         submittedAt: new Date().toLocaleString('en-IN', {
             timeZone: 'Asia/Kolkata',

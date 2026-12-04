@@ -62,13 +62,6 @@
             "ext": "docx"
           },
           {
-            "name": "3. To be made_ Career Worksheet.docx",
-            "type": "file",
-            "path": "1. Undergraduate Studies/Step 1 - Figuring out Career/3. To be made_ Career Worksheet.docx",
-            "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%201%20-%20Figuring%20out%20Career/3.%20To%20be%20made_%20Career%20Worksheet.docx",
-            "ext": "docx"
-          },
-          {
             "name": "Extra_ Internship to PPO.pdf",
             "type": "file",
             "path": "1. Undergraduate Studies/Step 1 - Figuring out Career/Extra_ Internship to PPO.pdf",
@@ -130,13 +123,6 @@
                 "path": "1. Undergraduate Studies/Step 2 - Applications/Resume and Cover Letter/5. PlaceCom_Cover Letter Guidelines.pdf",
                 "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%202%20-%20Applications/Resume%20and%20Cover%20Letter/5.%20PlaceCom_Cover%20Letter%20Guidelines.pdf",
                 "ext": "pdf"
-              },
-              {
-                "name": "6. To be created_ Cover Letter Repository.docx",
-                "type": "file",
-                "path": "1. Undergraduate Studies/Step 2 - Applications/Resume and Cover Letter/6. To be created_ Cover Letter Repository.docx",
-                "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%202%20-%20Applications/Resume%20and%20Cover%20Letter/6.%20To%20be%20created_%20Cover%20Letter%20Repository.docx",
-                "ext": "docx"
               }
             ]
           },
@@ -238,49 +224,49 @@
         ]
       },
       {
-        "name": "Step 3 - Aptitude Test-Group Discussion",
+        "name": "Step 3 - Aptitude Test_Group Discussion",
         "type": "folder",
-        "path": "1. Undergraduate Studies/Step 3 - Aptitude Test-Group Discussion",
-        "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%203%20-%20Aptitude%20Test-Group%20Discussion",
+        "path": "1. Undergraduate Studies/Step 3 - Aptitude Test_Group Discussion",
+        "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%203%20-%20Aptitude%20Test_Group%20Discussion",
         "children": [
           {
             "name": "Aptitude Tests",
             "type": "folder",
-            "path": "1. Undergraduate Studies/Step 3 - Aptitude Test-Group Discussion/Aptitude Tests",
-            "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%203%20-%20Aptitude%20Test-Group%20Discussion/Aptitude%20Tests",
+            "path": "1. Undergraduate Studies/Step 3 - Aptitude Test_Group Discussion/Aptitude Tests",
+            "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%203%20-%20Aptitude%20Test_Group%20Discussion/Aptitude%20Tests",
             "children": [
               {
                 "name": "Aptitude Test Textbooks",
                 "type": "folder",
-                "path": "1. Undergraduate Studies/Step 3 - Aptitude Test-Group Discussion/Aptitude Tests/Aptitude Test Textbooks",
-                "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%203%20-%20Aptitude%20Test-Group%20Discussion/Aptitude%20Tests/Aptitude%20Test%20Textbooks",
+                "path": "1. Undergraduate Studies/Step 3 - Aptitude Test_Group Discussion/Aptitude Tests/Aptitude Test Textbooks",
+                "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%203%20-%20Aptitude%20Test_Group%20Discussion/Aptitude%20Tests/Aptitude%20Test%20Textbooks",
                 "children": [
                   {
                     "name": "Quantitative Aptitude and Reasoning Texbook.pdf",
                     "type": "file",
-                    "path": "1. Undergraduate Studies/Step 3 - Aptitude Test-Group Discussion/Aptitude Tests/Aptitude Test Textbooks/Quantitative Aptitude and Reasoning Texbook.pdf",
-                    "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%203%20-%20Aptitude%20Test-Group%20Discussion/Aptitude%20Tests/Aptitude%20Test%20Textbooks/Quantitative%20Aptitude%20and%20Reasoning%20Texbook.pdf",
+                    "path": "1. Undergraduate Studies/Step 3 - Aptitude Test_Group Discussion/Aptitude Tests/Aptitude Test Textbooks/Quantitative Aptitude and Reasoning Texbook.pdf",
+                    "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%203%20-%20Aptitude%20Test_Group%20Discussion/Aptitude%20Tests/Aptitude%20Test%20Textbooks/Quantitative%20Aptitude%20and%20Reasoning%20Texbook.pdf",
                     "ext": "pdf"
                   },
                   {
                     "name": "Quantitative Aptitude Textbook 2.pdf",
                     "type": "file",
-                    "path": "1. Undergraduate Studies/Step 3 - Aptitude Test-Group Discussion/Aptitude Tests/Aptitude Test Textbooks/Quantitative Aptitude Textbook 2.pdf",
-                    "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%203%20-%20Aptitude%20Test-Group%20Discussion/Aptitude%20Tests/Aptitude%20Test%20Textbooks/Quantitative%20Aptitude%20Textbook%202.pdf",
+                    "path": "1. Undergraduate Studies/Step 3 - Aptitude Test_Group Discussion/Aptitude Tests/Aptitude Test Textbooks/Quantitative Aptitude Textbook 2.pdf",
+                    "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%203%20-%20Aptitude%20Test_Group%20Discussion/Aptitude%20Tests/Aptitude%20Test%20Textbooks/Quantitative%20Aptitude%20Textbook%202.pdf",
                     "ext": "pdf"
                   },
                   {
                     "name": "Verbal and Non Verbal Reasoning Textbook.pdf",
                     "type": "file",
-                    "path": "1. Undergraduate Studies/Step 3 - Aptitude Test-Group Discussion/Aptitude Tests/Aptitude Test Textbooks/Verbal and Non Verbal Reasoning Textbook.pdf",
-                    "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%203%20-%20Aptitude%20Test-Group%20Discussion/Aptitude%20Tests/Aptitude%20Test%20Textbooks/Verbal%20and%20Non%20Verbal%20Reasoning%20Textbook.pdf",
+                    "path": "1. Undergraduate Studies/Step 3 - Aptitude Test_Group Discussion/Aptitude Tests/Aptitude Test Textbooks/Verbal and Non Verbal Reasoning Textbook.pdf",
+                    "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%203%20-%20Aptitude%20Test_Group%20Discussion/Aptitude%20Tests/Aptitude%20Test%20Textbooks/Verbal%20and%20Non%20Verbal%20Reasoning%20Textbook.pdf",
                     "ext": "pdf"
                   },
                   {
                     "name": "Vocabulary Improvement Textbook.pdf",
                     "type": "file",
-                    "path": "1. Undergraduate Studies/Step 3 - Aptitude Test-Group Discussion/Aptitude Tests/Aptitude Test Textbooks/Vocabulary Improvement Textbook.pdf",
-                    "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%203%20-%20Aptitude%20Test-Group%20Discussion/Aptitude%20Tests/Aptitude%20Test%20Textbooks/Vocabulary%20Improvement%20Textbook.pdf",
+                    "path": "1. Undergraduate Studies/Step 3 - Aptitude Test_Group Discussion/Aptitude Tests/Aptitude Test Textbooks/Vocabulary Improvement Textbook.pdf",
+                    "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%203%20-%20Aptitude%20Test_Group%20Discussion/Aptitude%20Tests/Aptitude%20Test%20Textbooks/Vocabulary%20Improvement%20Textbook.pdf",
                     "ext": "pdf"
                   }
                 ]
@@ -288,29 +274,29 @@
               {
                 "name": "Aptitude Test Basics.docx",
                 "type": "file",
-                "path": "1. Undergraduate Studies/Step 3 - Aptitude Test-Group Discussion/Aptitude Tests/Aptitude Test Basics.docx",
-                "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%203%20-%20Aptitude%20Test-Group%20Discussion/Aptitude%20Tests/Aptitude%20Test%20Basics.docx",
+                "path": "1. Undergraduate Studies/Step 3 - Aptitude Test_Group Discussion/Aptitude Tests/Aptitude Test Basics.docx",
+                "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%203%20-%20Aptitude%20Test_Group%20Discussion/Aptitude%20Tests/Aptitude%20Test%20Basics.docx",
                 "ext": "docx"
               },
               {
                 "name": "Mock Aptitude Test 1.pdf",
                 "type": "file",
-                "path": "1. Undergraduate Studies/Step 3 - Aptitude Test-Group Discussion/Aptitude Tests/Mock Aptitude Test 1.pdf",
-                "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%203%20-%20Aptitude%20Test-Group%20Discussion/Aptitude%20Tests/Mock%20Aptitude%20Test%201.pdf",
+                "path": "1. Undergraduate Studies/Step 3 - Aptitude Test_Group Discussion/Aptitude Tests/Mock Aptitude Test 1.pdf",
+                "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%203%20-%20Aptitude%20Test_Group%20Discussion/Aptitude%20Tests/Mock%20Aptitude%20Test%201.pdf",
                 "ext": "pdf"
               },
               {
                 "name": "Mock Aptitude Test 2.pdf",
                 "type": "file",
-                "path": "1. Undergraduate Studies/Step 3 - Aptitude Test-Group Discussion/Aptitude Tests/Mock Aptitude Test 2.pdf",
-                "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%203%20-%20Aptitude%20Test-Group%20Discussion/Aptitude%20Tests/Mock%20Aptitude%20Test%202.pdf",
+                "path": "1. Undergraduate Studies/Step 3 - Aptitude Test_Group Discussion/Aptitude Tests/Mock Aptitude Test 2.pdf",
+                "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%203%20-%20Aptitude%20Test_Group%20Discussion/Aptitude%20Tests/Mock%20Aptitude%20Test%202.pdf",
                 "ext": "pdf"
               },
               {
                 "name": "Mock Aptitude Test 3.pdf",
                 "type": "file",
-                "path": "1. Undergraduate Studies/Step 3 - Aptitude Test-Group Discussion/Aptitude Tests/Mock Aptitude Test 3.pdf",
-                "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%203%20-%20Aptitude%20Test-Group%20Discussion/Aptitude%20Tests/Mock%20Aptitude%20Test%203.pdf",
+                "path": "1. Undergraduate Studies/Step 3 - Aptitude Test_Group Discussion/Aptitude Tests/Mock Aptitude Test 3.pdf",
+                "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%203%20-%20Aptitude%20Test_Group%20Discussion/Aptitude%20Tests/Mock%20Aptitude%20Test%203.pdf",
                 "ext": "pdf"
               }
             ]
@@ -318,21 +304,21 @@
           {
             "name": "Group Discussions",
             "type": "folder",
-            "path": "1. Undergraduate Studies/Step 3 - Aptitude Test-Group Discussion/Group Discussions",
-            "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%203%20-%20Aptitude%20Test-Group%20Discussion/Group%20Discussions",
+            "path": "1. Undergraduate Studies/Step 3 - Aptitude Test_Group Discussion/Group Discussions",
+            "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%203%20-%20Aptitude%20Test_Group%20Discussion/Group%20Discussions",
             "children": [
               {
                 "name": "Group Discussion basics.docx",
                 "type": "file",
-                "path": "1. Undergraduate Studies/Step 3 - Aptitude Test-Group Discussion/Group Discussions/Group Discussion basics.docx",
-                "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%203%20-%20Aptitude%20Test-Group%20Discussion/Group%20Discussions/Group%20Discussion%20basics.docx",
+                "path": "1. Undergraduate Studies/Step 3 - Aptitude Test_Group Discussion/Group Discussions/Group Discussion basics.docx",
+                "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%203%20-%20Aptitude%20Test_Group%20Discussion/Group%20Discussions/Group%20Discussion%20basics.docx",
                 "ext": "docx"
               },
               {
                 "name": "Mock Group Discussion (GD) 02 _ IIM Interview Questions and Answers.mp4",
                 "type": "file",
-                "path": "1. Undergraduate Studies/Step 3 - Aptitude Test-Group Discussion/Group Discussions/Mock Group Discussion (GD) 02 _ IIM Interview Questions and Answers.mp4",
-                "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%203%20-%20Aptitude%20Test-Group%20Discussion/Group%20Discussions/Mock%20Group%20Discussion%20(GD)%2002%20_%20IIM%20Interview%20Questions%20and%20Answers.mp4",
+                "path": "1. Undergraduate Studies/Step 3 - Aptitude Test_Group Discussion/Group Discussions/Mock Group Discussion (GD) 02 _ IIM Interview Questions and Answers.mp4",
+                "publicUrl": "/resources/1.%20Undergraduate%20Studies/Step%203%20-%20Aptitude%20Test_Group%20Discussion/Group%20Discussions/Mock%20Group%20Discussion%20(GD)%2002%20_%20IIM%20Interview%20Questions%20and%20Answers.mp4",
                 "ext": "mp4"
               }
             ]
